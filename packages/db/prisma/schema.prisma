@@ -11,23 +11,156 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-model User{
-  id String @id @default(uuid())
-  name String
-  email String @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime
-  accounts Account[]
+
+model User {
+  id                String                @id @default(uuid())
+  name              String
+  email             String                @unique
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  accounts          Account[]
+  topicProgresses   UserTopicProgress[]
+  problemProgresses UserProblemProgress[]
+  subjectProgresses UserSubjectProgress[]
+  sheetProgresses   UserSheetProgress[]
 }
-model Account{
-  id String @id @default(uuid())
-  userId String
-  provider String //"credentials","google"
+
+model Account {
+  id                String   @id @default(uuid())
+  userId            String
+  provider          String //"credentials","google"
   providerAccountId String
-  password String?
-  accessToken String?
-  refreshToken String?
-  createdAt DateTime @default(now())
-  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
-  @@unique([provider,providerAccountId])
+  password          String?
+  accessToken       String?
+  refreshToken      String?
+  createdAt         DateTime @default(now())
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Sheet {
+  id             String              @id @default(uuid())
+  subjects       Subject[]
+  description    String
+  userProgresses UserSheetProgress[]
+}
+
+model Subject {
+  id          String  @id @default(uuid())
+  topics      Topic[]
+  description String
+
+  sheetId        String
+  sheet          Sheet                 @relation(fields: [sheetId], references: [id])
+  userProgresses UserSubjectProgress[]
+}
+
+model Topic {
+  id             String              @id @default(uuid())
+  problems       Problem[]
+  hasProblems    Boolean
+  resources      Resource[]
+  roadmapNodes   RoadmapNode[]
+  subjectId      String
+  subject        Subject             @relation(fields: [subjectId], references: [id])
+  userProgresses UserTopicProgress[]
+}
+
+model Problem {
+  id    String  @id @default(uuid())
+  title String
+  link  String?
+
+  // Relation to Topic
+  topicId        String
+  topic          Topic                 @relation(fields: [topicId], references: [id])
+  userProgresses UserProblemProgress[]
+}
+
+model Resource {
+  id          String @id @default(uuid())
+  link        String
+  description String
+  topicId     String
+  topic       Topic  @relation(fields: [topicId], references: [id])
+}
+
+model Roadmap {
+  id    String @id @default(uuid())
+  title String
+
+  nodes RoadmapNode[]
+}
+
+model RoadmapNode {
+  id        String @id @default(uuid())
+  roadmapId String
+
+  x       String
+  y       String
+  topicId String
+  topic   Topic   @relation(fields: [topicId], references: [id])
+  roadmap Roadmap @relation(fields: [roadmapId], references: [id])
+
+  outgoingEdges RoadmapEdge[] @relation("FromNode")
+  incomingEdges RoadmapEdge[] @relation("ToNode")
+}
+
+model RoadmapEdge {
+  id String @id @default(uuid())
+
+  fromId String
+  from   RoadmapNode @relation("FromNode", fields: [fromId], references: [id])
+
+  toId String
+  to   RoadmapNode @relation("ToNode", fields: [toId], references: [id])
+}
+
+model UserTopicProgress {
+  id          String    @id @default(uuid())
+  userId      String
+  topicId     String
+  isCompleted Boolean
+  completedAt DateTime?
+  user        User      @relation(fields: [userId], references: [id])
+  topic       Topic     @relation(fields: [topicId], references: [id])
+
+  @@unique([userId, topicId])
+}
+
+model UserProblemProgress {
+  id          String    @id @default(uuid())
+  userId      String
+  problemId   String
+  isCompleted Boolean
+  completedAt DateTime?
+  user        User      @relation(fields: [userId], references: [id])
+  problem     Problem   @relation(fields: [problemId], references: [id])
+
+  @@unique([userId, problemId])
+}
+
+model UserSubjectProgress {
+  id          String    @id @default(uuid())
+  userId      String
+  subjectId   String
+  isCompleted Boolean
+  completedAt DateTime?
+  user        User      @relation(fields: [userId], references: [id])
+  subject     Subject   @relation(fields: [subjectId], references: [id])
+
+  @@unique([userId, subjectId])
+}
+
+model UserSheetProgress {
+  id          String    @id @default(uuid())
+  userId      String
+  sheetId     String
+  isCompleted Boolean
+  completedAt DateTime?
+  user        User      @relation(fields: [userId], references: [id])
+  sheet       Sheet     @relation(fields: [sheetId], references: [id])
+
+  @@unique([userId, sheetId])
 }
