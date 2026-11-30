@@ -1,159 +1,70 @@
-# Turborepo starter
+# Main Project
 
-This Turborepo starter is maintained by the Turborepo core team.
+A learning-roadmap and study-progress app. Learning **sheets** contain **subjects**, subjects contain **topics**, and topics have **problems** and **resources**. **Roadmaps** connect topics as a graph. Each user's progress is tracked per sheet, subject, topic and problem.
 
-## Using this example
+> Status: the data model, migrations, seed content and the Better Auth server setup (`/api/auth/*`, email + password) are in place. There are no sign-in/sign-up pages yet, and browsing, progress tracking and roadmap UIs are not built.
 
-Run the following command:
+## Stack
 
-```sh
-npx create-turbo@latest
+Bun · Turborepo · Next.js 16 (App Router) · React 19 · TypeScript (strict) · Prisma 7 + PostgreSQL · Better Auth · Zod · ESLint · Prettier
+
+## Structure
+
+```text
+apps/
+  web/                 Next.js app (port 3000)
+    app/               Routes and layouts only — keep thin
+    features/          Per-domain UI (sheets, roadmaps, progress, auth)
+    server/            Server-only data access and actions (uses @repo/db)
+    lib/               Framework-agnostic helpers
+packages/
+  db/                  @repo/db — Prisma schema, migrations, shared client
+    prisma/            schema.prisma, migrations/, seed.ts + seed/ (starter content)
+    src/index.ts       Exports `prisma` client and generated types
+  ui/                  @repo/ui — shadcn/ui components + Tailwind v4 theme
+  eslint-config/       Shared ESLint configs
+  typescript-config/   Shared tsconfig bases
 ```
 
-## What's inside?
+## Getting started
 
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+bun install
+cp .env.example .env     # repo root; set DATABASE_URL and BETTER_AUTH_SECRET
+bun run db:migrate       # apply migrations to your local DB
+bun run db:seed          # load starter sheets, topics, problems and roadmaps
+bun run dev              # http://localhost:3000
 ```
 
-Without global `turbo`, use your package manager:
+One `.env` at the repository root is shared by the Prisma CLI (`packages/db/prisma.config.ts`) and the Next.js app (`apps/web/next.config.js`), so both use the same `DATABASE_URL`. Variables already set in the shell take precedence.
 
-```sh
-cd my-turborepo
-npx turbo build
-bun dlx turbo build
-bun exec turbo build
-```
+| Variable             | Used by          | Purpose                                         |
+| -------------------- | ---------------- | ----------------------------------------------- |
+| `DATABASE_URL`       | Prisma, web app  | PostgreSQL connection string                    |
+| `BETTER_AUTH_SECRET` | web app          | Signs session cookies/tokens (required in prod) |
+| `BETTER_AUTH_URL`    | web app          | Public base URL, e.g. `http://localhost:3000`   |
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## Commands
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+| Command               | What it does                                     |
+| --------------------- | ------------------------------------------------ |
+| `bun run dev`         | Start the web app (generates the Prisma client first) |
+| `bun run build`       | Production build                                 |
+| `bun run lint`        | ESLint across workspaces                         |
+| `bun run check-types` | TypeScript checks across workspaces              |
+| `bun run format`      | Prettier on `ts`, `tsx`, `md`                    |
+| `bun run db:generate` | Generate the Prisma client                       |
+| `bun run db:migrate`  | Create/apply migrations in development           |
+| `bun run db:deploy`   | Apply committed migrations (deploy environments) |
+| `bun run db:seed`     | Upsert starter content (idempotent, never deletes) |
 
-```sh
-turbo build --filter=docs
-```
+Use `--filter=<workspace>` to target one workspace, e.g. `bun run dev --filter=web`.
 
-Without global `turbo`:
+## Data model notes
 
-```sh
-npx turbo build --filter=docs
-bun exec turbo build --filter=docs
-bun exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-bun exec turbo dev
-bun exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-bun exec turbo dev --filter=web
-bun exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-bun exec turbo login
-bun exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-bun exec turbo link
-bun exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- **Ordering:** every content list is ordered by `position` (ascending). Seed data sets it from array order.
+- **Identity:** sheets and roadmaps have globally unique slugs; subjects, topics and problems have slugs unique within their parent; resources are unique by link within a topic.
+- **Deletes:** deleting a user removes their accounts, sessions and progress. Deleting content cascades down the tree (and removes its progress), except that a topic used in a roadmap cannot be deleted until it is removed from the roadmap.
+- **Roadmaps:** an edge must connect two nodes of the same roadmap (composite foreign keys), may not be duplicated, and may not be a self-loop (`CHECK` constraint).
+- **Progress:** one row per user and entity. `completedAt` is set exactly when `isCompleted` is true (`CHECK` constraint). Topic and problem progress are set by the user; subject and sheet progress are derived and must be recomputed in the same transaction.
+- **Auth:** tables follow Better Auth's core schema (`User`, `Session`, `Account`, `Verification`). `User.role` (`"user"` by default) is server-owned and reserved for a future admin area.

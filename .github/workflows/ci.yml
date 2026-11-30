@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Type-check, lint, build
+    runs-on: ubuntu-latest
+    env:
+      # Placeholders only: nothing in this job connects to a database or
+      # serves auth requests. Real values come from the deploy environment.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      BETTER_AUTH_SECRET: ci-placeholder-secret-not-used-for-real-auth
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run db:generate
+      - run: bun run check-types
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run build
+
+  migrations:
+    name: Migrations apply cleanly and match schema
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    defaults:
+      run:
+        working-directory: packages/db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+        working-directory: .
+      - run: bun x prisma validate
+      - run: bun x prisma migrate deploy
+      # Fails (exit 2) if schema.prisma has changes without a migration.
+      - run: bun x prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      # Seed twice: the second run must succeed without duplicating rows.
+      - run: bun x prisma db seed
+      - run: bun x prisma db seed
