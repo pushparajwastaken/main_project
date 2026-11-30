@@ -10,6 +10,7 @@ const node = (id: string, y: string): RoadmapNodeInput => ({
   x: "0",
   y,
   topic: {
+    id,
     slug: `topic-${id}"]{}`, // hostile slug must never reach the CSS
     title: id,
     problemCount: 0,

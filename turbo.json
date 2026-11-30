@@ -28,7 +28,8 @@
       "passThroughEnv": ["BETTER_AUTH_SECRET"]
     },
     "test": {
-      "dependsOn": ["^db:generate"]
+      "dependsOn": ["^db:generate"],
+      "passThroughEnv": ["RUN_DB_TESTS", "DATABASE_URL"]
     },
     "lint": {
       "dependsOn": ["^lint"]

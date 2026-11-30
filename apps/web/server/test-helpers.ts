@@ -28,25 +28,61 @@ export const authApi = {
 
 type Query = (args: unknown) => Promise<unknown>;
 
-export const prismaFake = {
-  sheet: {
-    findMany: mock<Query>(async () => []),
-    findUnique: mock<Query>(async () => null),
-  },
-  roadmap: {
-    findMany: mock<Query>(async () => []),
-    findUnique: mock<Query>(async () => null),
-  },
+const model = () => ({
+  findMany: mock<Query>(async () => []),
+  findUnique: mock<Query>(async () => null),
+  upsert: mock<Query>(async () => ({})),
+});
+
+const models = {
+  sheet: model(),
+  roadmap: model(),
+  topic: model(),
+  problem: model(),
+  userProblemProgress: model(),
+  userTopicProgress: model(),
+  userSubjectProgress: model(),
+  userSheetProgress: model(),
 };
 
+/**
+ * In-memory stand-in for the Prisma client. `$transaction(fn)` runs `fn` with
+ * the same fake as the transaction client; `$executeRaw` records the advisory
+ * lock call (its template values include the lock key).
+ */
+export const prismaFake = {
+  ...models,
+  $executeRaw: mock<
+    (strings: TemplateStringsArray, ...values: unknown[]) => Promise<number>
+  >(async () => 1),
+  $transaction: mock(
+    async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn(prismaFake),
+  ),
+};
+
+export const revalidatePathMock = mock<(path: string, type?: string) => void>(
+  () => {},
+);
+
 export function resetPrismaFake() {
-  for (const model of [prismaFake.sheet, prismaFake.roadmap]) {
-    model.findMany.mockReset();
-    model.findMany.mockImplementation(async () => []);
-    model.findUnique.mockReset();
-    model.findUnique.mockImplementation(async () => null);
+  for (const m of Object.values(models)) {
+    m.findMany.mockReset();
+    m.findMany.mockImplementation(async () => []);
+    m.findUnique.mockReset();
+    m.findUnique.mockImplementation(async () => null);
+    m.upsert.mockReset();
+    m.upsert.mockImplementation(async () => ({}));
   }
+  prismaFake.$executeRaw.mockClear();
+  prismaFake.$transaction.mockClear();
+  revalidatePathMock.mockClear();
 }
+
+/** A signed-in session for page/action tests. */
+export const signedInSession = {
+  user: { id: "user-1", name: "Ada", email: "ada@example.com" },
+  session: { id: "session-1" },
+};
 
 export function resetAuthApi() {
   authApi.getSession.mockReset();
@@ -73,6 +109,7 @@ export function installServerMocks() {
   }));
   mock.module("./auth", () => ({ auth: { api: authApi } }));
   mock.module("@repo/db", () => ({ prisma: prismaFake }));
+  mock.module("next/cache", () => ({ revalidatePath: revalidatePathMock }));
 }
 
 /** Runs `fn` and returns the URL it redirected to (fails if it did not). */

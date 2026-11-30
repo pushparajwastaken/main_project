@@ -1,4 +1,4 @@
-import { topicAnchorId } from "./sheet-navigation";
+import { sheetTopicHref } from "./sheet-navigation";
 
 // Pure roadmap layout: no React, no database. Coordinates are used exactly as
 // stored (see CLAUDE.md): RoadmapNode.x / .y are numeric strings giving the
@@ -10,6 +10,7 @@ export const NODE_HEIGHT = 76;
 export const CANVAS_PADDING = 8;
 
 export type RoadmapTopic = {
+  id: string;
   slug: string;
   title: string;
   problemCount: number;
@@ -66,8 +67,7 @@ export function parseCoordinate(value: string): number | null {
 
 /** Link to a topic on its sheet page; `open` expands the topic's subject. */
 export function topicHref(topic: RoadmapTopic): string {
-  const query = new URLSearchParams({ open: topic.subject.slug });
-  return `/sheets/${encodeURIComponent(topic.sheetSlug)}?${query}#${encodeURIComponent(topicAnchorId(topic.slug))}`;
+  return sheetTopicHref(topic.sheetSlug, topic.subject.slug, topic.slug);
 }
 
 /** Longest-path depth from the roots. Nodes caught in a cycle go last. */

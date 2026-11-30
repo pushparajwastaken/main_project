@@ -17,3 +17,13 @@ export function resolveOpenSubjects(
 export function topicAnchorId(topicSlug: string): string {
   return topicSlug;
 }
+
+/** Link to a topic on its sheet page, expanding the topic's subject. */
+export function sheetTopicHref(
+  sheetSlug: string,
+  subjectSlug: string,
+  topicSlug: string,
+): string {
+  const query = new URLSearchParams({ open: subjectSlug });
+  return `/sheets/${encodeURIComponent(sheetSlug)}?${query}#${encodeURIComponent(topicAnchorId(topicSlug))}`;
+}

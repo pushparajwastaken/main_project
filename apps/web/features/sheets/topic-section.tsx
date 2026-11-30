@@ -1,6 +1,10 @@
+import { cn } from "@repo/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
 import { topicAnchorId } from "../../lib/sheet-navigation";
+import type { SheetViewerProgress } from "../../server/progress";
 import type { SheetTopic } from "../../server/sheets";
+import { ProgressCheckbox } from "../progress/progress-checkbox";
+import { ProgressStatus } from "../progress/progress-status";
 import { DifficultyBadge } from "./difficulty-badge";
 import { ExternalLink } from "./external-link";
 
@@ -9,13 +13,22 @@ function index(n: number) {
 }
 
 /**
- * One topic: its problems and resources. Each problem row starts with a fixed
- * slot (currently its number) reserved for a future completion checkbox.
+ * One topic: its problems and resources. Signed-in users get a checkbox in each
+ * problem row's leading slot (signed-out users see the problem number there),
+ * a "Mark as studied" box on reading topics, and the topic's status.
  */
-export function TopicSection({ topic }: { topic: SheetTopic }) {
+export function TopicSection({
+  topic,
+  viewer,
+}: {
+  topic: SheetTopic;
+  viewer: SheetViewerProgress | null;
+}) {
   const isEmpty = topic.problems.length === 0 && topic.resources.length === 0;
   const anchorId = topicAnchorId(topic.slug);
   const headingId = `${anchorId}-heading`;
+  const progress = viewer?.progress.topics.get(topic.id);
+  const isReading = !topic.hasProblems;
 
   return (
     <section
@@ -26,42 +39,74 @@ export function TopicSection({ topic }: { topic: SheetTopic }) {
       className="-mx-3 grid scroll-mt-8 gap-3 rounded-lg px-3 py-2 transition-[background-color,box-shadow] duration-300 ease-out target:bg-muted/40 target:ring-1 target:ring-ring/40 motion-reduce:transition-none"
     >
       <div className="grid gap-1">
-        <h3 id={headingId} className="text-sm font-semibold">
-          {topic.title}
-        </h3>
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 id={headingId} className="text-sm font-semibold">
+            {topic.title}
+          </h3>
+          {progress?.counts ? <ProgressStatus progress={progress} /> : null}
+        </div>
         {topic.description ? (
           <p className="text-sm text-muted-foreground">{topic.description}</p>
         ) : null}
       </div>
 
+      {viewer && isReading ? (
+        <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-md text-sm select-none">
+          <ProgressCheckbox
+            kind="topic"
+            id={topic.id}
+            checked={viewer.snapshot.studiedTopicIds.has(topic.id)}
+          />
+          Mark as studied
+        </label>
+      ) : null}
+
       {topic.problems.length > 0 ? (
         <ol aria-label={`${topic.title} problems`} className="grid">
-          {topic.problems.map((problem, i) => (
-            <li
-              key={problem.id}
-              className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 border-t py-2.5 first:border-t-0 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]"
-            >
-              {/* Reserved slot: becomes the completion checkbox. */}
-              <span
-                aria-hidden
-                className="font-mono text-xs text-muted-foreground tabular-nums"
+          {topic.problems.map((problem, i) => {
+            const done = viewer?.snapshot.completedProblemIds.has(problem.id);
+            return (
+              <li
+                key={problem.id}
+                className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 border-t py-2.5 first:border-t-0 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]"
               >
-                {index(i + 1)}
-              </span>
-              {problem.link ? (
-                <ExternalLink href={problem.link} className="text-sm">
-                  {problem.title}
-                </ExternalLink>
-              ) : (
-                <span className="text-sm">{problem.title}</span>
-              )}
-              {problem.difficulty ? (
-                <DifficultyBadge difficulty={problem.difficulty} />
-              ) : (
-                <span />
-              )}
-            </li>
-          ))}
+                {viewer ? (
+                  <ProgressCheckbox
+                    kind="problem"
+                    id={problem.id}
+                    checked={Boolean(done)}
+                    label={`${problem.title} done`}
+                  />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="font-mono text-xs text-muted-foreground tabular-nums"
+                  >
+                    {index(i + 1)}
+                  </span>
+                )}
+                {problem.link ? (
+                  <ExternalLink
+                    href={problem.link}
+                    className={cn("text-sm", done && "text-muted-foreground")}
+                  >
+                    {problem.title}
+                  </ExternalLink>
+                ) : (
+                  <span
+                    className={cn("text-sm", done && "text-muted-foreground")}
+                  >
+                    {problem.title}
+                  </span>
+                )}
+                {problem.difficulty ? (
+                  <DifficultyBadge difficulty={problem.difficulty} />
+                ) : (
+                  <span />
+                )}
+              </li>
+            );
+          })}
         </ol>
       ) : null}
 

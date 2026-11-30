@@ -5,18 +5,38 @@ import {
   type GraphNode,
   type RoadmapGraph,
 } from "../../lib/roadmap-graph";
+import { cn } from "@repo/ui/lib/utils";
 import { buildHighlightCss } from "./highlight-css";
-import { listTitles, problemLabel } from "./topic-meta";
+import { listTitles } from "./topic-meta";
+import {
+  STATE_BORDER,
+  StateLegend,
+  stateLabel,
+  TopicStateLine,
+  type TopicProgressMap,
+} from "./topic-state";
 
 // Topic links are plain <a> on purpose: a full load lets the browser scroll to
 // #topic and apply :target natively (client-side pushState does neither).
-function GraphNodeLink({ node }: { node: GraphNode }) {
+function GraphNodeLink({
+  node,
+  progress,
+}: {
+  node: GraphNode;
+  progress: TopicProgressMap | null;
+}) {
+  const topicProgress = progress?.get(node.topic.id);
+  const state = stateLabel(topicProgress);
   return (
     <a
       href={node.href}
       data-node={node.key}
+      data-state={topicProgress?.state}
       title={node.topic.title}
-      className="flex h-full flex-col justify-between rounded-lg border bg-background px-3 py-2.5 shadow-xs outline-none hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50"
+      className={cn(
+        "flex h-full flex-col justify-between rounded-lg border bg-background px-3 py-2.5 shadow-xs outline-none hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50",
+        topicProgress && STATE_BORDER[topicProgress.state],
+      )}
     >
       <span className="truncate font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
         {node.topic.subject.title}
@@ -24,11 +44,10 @@ function GraphNodeLink({ node }: { node: GraphNode }) {
       <span className="line-clamp-1 text-sm font-semibold tracking-tight">
         {node.topic.title}
       </span>
-      <span className="font-mono text-[11px] text-muted-foreground">
-        {problemLabel(node.topic)}
-      </span>
-      {/* Text alternative for the edges drawn in the SVG. */}
+      <TopicStateLine topic={node.topic} progress={topicProgress} />
+      {/* Text alternative for the edges drawn in the SVG (and the state). */}
       <span className="sr-only">
+        {state ? `. ${state}` : ""}
         {node.prerequisites.length > 0
           ? `. Requires: ${listTitles(node.prerequisites)}.`
           : ". Starting point."}
@@ -40,16 +59,20 @@ function GraphNodeLink({ node }: { node: GraphNode }) {
   );
 }
 
-function Legend() {
+function Legend({ withProgress }: { withProgress: boolean }) {
   return (
     <figcaption className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-muted-foreground">
-      <span className="flex items-center gap-2">
-        <span
-          aria-hidden
-          className="inline-block h-3.5 w-6 rounded-sm border bg-background"
-        />
-        Topic · opens on its sheet
-      </span>
+      {withProgress ? (
+        <StateLegend />
+      ) : (
+        <span className="flex items-center gap-2">
+          <span
+            aria-hidden
+            className="inline-block h-3.5 w-6 rounded-sm border bg-background"
+          />
+          Topic · opens on its sheet
+        </span>
+      )}
       <span className="flex items-center gap-2">
         <svg aria-hidden width="28" height="10" viewBox="0 0 28 10">
           <path
@@ -73,9 +96,12 @@ function Legend() {
 export function RoadmapGraphView({
   graph,
   title,
+  progress,
 }: {
   graph: RoadmapGraph;
   title: string;
+  /** The signed-in user's topic progress; null for visitors. */
+  progress: TopicProgressMap | null;
 }) {
   const placed = graph.nodes.filter((node) => node.position);
 
@@ -148,13 +174,13 @@ export function RoadmapGraphView({
                   height: NODE_HEIGHT,
                 }}
               >
-                <GraphNodeLink node={node} />
+                <GraphNodeLink node={node} progress={progress} />
               </li>
             ))}
           </ol>
         </div>
       </div>
-      <Legend />
+      <Legend withProgress={progress !== null} />
     </figure>
   );
 }

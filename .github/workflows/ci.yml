@@ -66,3 +66,10 @@ jobs:
       # Seed twice: the second run must succeed without duplicating rows.
       - run: bun x prisma db seed
       - run: bun x prisma db seed
+      # Progress writes against real Postgres: transactions, advisory locks,
+      # concurrency, idempotency (needs the seeded content above).
+      - run: bun x prisma generate
+      - run: bun test server/progress.integration.test.ts
+        working-directory: apps/web
+        env:
+          RUN_DB_TESTS: "1"

@@ -2,10 +2,14 @@ import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SheetProgressSummary } from "@/features/progress/sheet-progress-summary";
 import { SheetStats } from "@/features/sheets/sheet-stats";
 import { SubjectList } from "@/features/sheets/subject-list";
+import { buildAuthHref, SIGN_IN_PATH } from "@/lib/auth-routes";
 import { resolveOpenSubjects } from "@/lib/sheet-navigation";
 import { countSheet } from "@/lib/sheet-stats";
+import { getSheetProgressForUser } from "@/server/progress";
+import { getSession } from "@/server/session";
 import { getSheetBySlug } from "@/server/sheets";
 
 export const dynamic = "force-dynamic";
@@ -24,8 +28,15 @@ export default async function SheetPage({
   searchParams,
 }: PageProps<"/sheets/[slug]">) {
   const [{ slug }, { open }] = await Promise.all([params, searchParams]);
-  const sheet = await getSheetBySlug(slug);
+  // Public content renders for everyone; progress is added only when signed in.
+  const [sheet, session] = await Promise.all([
+    getSheetBySlug(slug),
+    getSession(),
+  ]);
   if (!sheet) notFound();
+  const viewer = session
+    ? await getSheetProgressForUser(session.user.id, sheet)
+    : null;
   const defaultOpen = resolveOpenSubjects(
     sheet.subjects.map((subject) => subject.slug),
     open,
@@ -49,12 +60,19 @@ export default async function SheetPage({
           </h1>
           <p className="max-w-2xl text-muted-foreground">{sheet.description}</p>
         </div>
-        {/* Reserved: an overall progress bar sits on this row once progress exists. */}
         <SheetStats stats={countSheet(sheet.subjects)} />
+        <SheetProgressSummary
+          progress={viewer?.progress ?? null}
+          signInHref={buildAuthHref(SIGN_IN_PATH, `/sheets/${sheet.slug}`)}
+        />
       </header>
 
       {sheet.subjects.length > 0 ? (
-        <SubjectList subjects={sheet.subjects} defaultOpen={defaultOpen} />
+        <SubjectList
+          subjects={sheet.subjects}
+          defaultOpen={defaultOpen}
+          viewer={viewer}
+        />
       ) : (
         <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
           This sheet has no subjects yet.

@@ -119,7 +119,14 @@ Roadmap
 - Content lists are ordered by `position` (non-unique). Slugs: `Sheet`/`Roadmap` globally unique; `Subject`/`Topic`/`Problem` unique within their parent; `Resource` unique by `(topicId, link)`.
 - Deletes cascade from `User` to its auth and progress rows, and down the content tree. `RoadmapNode → Topic` is `Restrict`.
 - `RoadmapEdge` carries `roadmapId`; composite FKs guarantee both endpoints are in that roadmap. A `CHECK` blocks self-loops.
-- Progress `CHECK`: `completedAt IS NOT NULL` exactly when `isCompleted`. Topic/problem progress is user-set; subject/sheet progress is derived and must be recomputed **in the same transaction** as the write that affects it.
+- Progress `CHECK`: `completedAt IS NOT NULL` exactly when `isCompleted`.
+- **Progress rules** (single implementation: `apps/web/lib/progress.ts`, shared by every read and the write path):
+  - User-controlled records — the only ones users set directly: `UserProblemProgress` (check/uncheck a problem) and `UserTopicProgress` for **reading topics** (`hasProblems = false`, "Mark as studied").
+  - Derived records — written only by the server: `UserTopicProgress` for topics with problems (complete exactly when all its problems are complete; no manual checkbox), `UserSubjectProgress` (all counted topics complete) and `UserSheetProgress` (all counted subjects complete).
+  - Empty collections (a `hasProblems` topic with no problems, a subject with no countable topics, a sheet with no countable subjects) are never complete and do not count toward their parent.
+  - Derived state is always recomputed from the user-controlled records (never from other derived rows) and written **in the same transaction** as the change, for the affected topic → subject → sheet chain. Unchecking propagates incompleteness upward.
+  - Writes go through `applyProgressChange` in `apps/web/server/progress.ts`, which takes a per-(user, sheet) `pg_advisory_xact_lock` so concurrent toggles cannot lose updates. Re-applying a change is idempotent and keeps the original `completedAt`.
+  - Completion means "the user marked it done", not mastery. No streaks/XP/gamification.
 - `CHECK` constraints live only in migration SQL (Prisma does not model them); keep them when writing new migrations.
 - `RoadmapNode.x` and `RoadmapNode.y` are currently strings. Do not change their types or interpretation without checking all consumers and planning a migration.
 
@@ -209,10 +216,12 @@ The uploaded repository snapshot currently shows:
 - The shared UI package contains shadcn `accordion`, `badge`, `button`, `card`, `input`, `label` and `sonner` (Toaster is mounted in the root layout). The theme adds `success`/`warning` colours and Emil's `--ease-out`/`--ease-in-out` curves (so `ease-out` utilities use the strong curve).
 - The Prisma schema and SQL migrations define a learning-content and progress data model.
 - On the maintainer's Windows machine, an Application Control policy blocks Bun's `.exe` shims in `node_modules/.bin`, so `bun run <script>` can fail with `bun: unknown error`. Invoke tools with `bun x <tool>` (e.g. `bun x tsc --noEmit`, `bun x next build`) as a workaround there. CI (Linux) is unaffected.
-- Public learning content: `/sheets` (cards) and `/sheets/[slug]` (subjects as a Base UI accordion with topics, problems and resources), read via `server/sheets.ts` (`listSheets`, `getSheetBySlug`; per-request cached, ordered by `position`, never touches user data). Both routes are `force-dynamic` so builds need no database. Problem rows and subject headers reserve a leading slot for future progress UI.
+- Public learning content: `/sheets` (cards) and `/sheets/[slug]` (subjects as a Base UI accordion with topics, problems and resources), read via `server/sheets.ts` (`listSheets`, `getSheetBySlug`; per-request cached, ordered by `position`, never touches user data). Both routes are `force-dynamic` so builds need no database.
+- Progress tracking: signed-in users get checkboxes (problems, reading topics), topic/subject/sheet progress on the sheet page, topic states on the roadmap, and overall/per-sheet/recent progress on `/dashboard`. Signed-out visitors see the same public pages without progress. Mutations are the server actions in `server/progress-actions.ts` (session-validated; ids validated with Zod).
 - Public roadmaps: `/roadmaps` (cards) and `/roadmaps/[slug]` (server-rendered graph: nodes at the stored `RoadmapNode.x/y`, read as the node's top-left px and parsed in `lib/roadmap-graph.ts` without changing the stored strings; SVG edges behind; CSS-only `:has()` hover/focus highlighting). Below `md` the graph is replaced by a stage list (stage = longest prerequisite chain). Data via `server/roadmaps.ts`.
 - Roadmap topics deep-link to `/sheets/<sheet>?open=<subject-slug>#<topic-slug>`; the sheet page expands that subject server-side (`lib/sheet-navigation.ts`) and topic sections use the topic slug as their DOM id, so topic slugs must stay unique within a sheet (covered by a test against the seed).
-- No progress mutations, bookmarks or learning-dashboard features exist yet.
+- No bookmarks, notes or admin features exist yet.
+- `server/progress.integration.test.ts` runs only with `RUN_DB_TESTS=1` against a migrated, seeded Postgres (CI runs it in the migrations job). Run it on its own: unit tests replace `@repo/db` with a fake.
 - Tests use `bun test` (`bun run test` via Turborepo; `bun test` inside `apps/web` or `packages/db`). Server code is tested with module mocks from `apps/web/server/test-helpers.ts`.
 
 These are observations about this snapshot. Re-check the repository before relying on them because the code may evolve. Do not create duplicate infrastructure if later commits have already introduced it.

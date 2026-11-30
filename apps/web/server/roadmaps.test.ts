@@ -71,6 +71,7 @@ describe("getRoadmapBySlug", () => {
           x: "480",
           y: "0",
           topic: {
+            id: "t1",
             slug: "array-basics",
             title: "Array Basics",
             _count: { problems: 4 },
@@ -91,6 +92,7 @@ describe("getRoadmapBySlug", () => {
         x: "480",
         y: "0",
         topic: {
+          id: "t1",
           slug: "array-basics",
           title: "Array Basics",
           problemCount: 4,

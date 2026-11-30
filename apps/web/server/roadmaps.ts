@@ -19,6 +19,7 @@ const roadmapDetailSelect = {
       y: true,
       topic: {
         select: {
+          id: true,
           slug: true,
           title: true,
           _count: { select: { problems: true } },
@@ -90,6 +91,7 @@ export const getRoadmapBySlug = cache(
         x,
         y,
         topic: {
+          id: topic.id,
           slug: topic.slug,
           title: topic.title,
           problemCount: topic._count.problems,

@@ -11,3 +11,5 @@ Files here start with `import "server-only";` so they can never be bundled into 
 - `sheets.ts` — public learning content (`listSheets`, `getSheetBySlug`). No session, no progress tables.
 - `test-helpers.ts` — shared `bun test` fakes for Next request APIs, Better Auth and Prisma.
 - `roadmaps.ts` — public roadmaps (`listRoadmaps`, `getRoadmapBySlug`); layout is computed by `lib/roadmap-graph.ts`.
+- `progress.ts` — progress reads (sheet, roadmap topics, dashboard) and `applyProgressChange` (transactional, advisory-locked writes). Rules live in `lib/progress.ts`.
+- `progress-actions.ts` — `setProblemCompletion` / `setTopicStudied` server actions (session-validated).

@@ -6,6 +6,7 @@ import {
   prismaFake,
   resetAuthApi,
   resetPrismaFake,
+  signedInSession,
 } from "../../../server/test-helpers";
 
 installServerMocks();
@@ -62,12 +63,36 @@ describe("/sheets/[slug]", () => {
     );
   });
 
-  test("renders a known sheet without a session", async () => {
+  test("renders for signed-out visitors without reading any progress", async () => {
     prismaFake.sheet.findUnique.mockImplementation(async () => sheet);
     await expect(
       SheetPage(params("dsa-placement-sheet")),
     ).resolves.toBeTruthy();
-    expect(authApi.getSession).not.toHaveBeenCalled();
+    expect(prismaFake.userProblemProgress.findMany).not.toHaveBeenCalled();
+    expect(prismaFake.userTopicProgress.findMany).not.toHaveBeenCalled();
+    const list = findElement(
+      await SheetPage(params("dsa-placement-sheet")),
+      SubjectList,
+    );
+    expect(list).toBeUndefined(); // empty sheet: no list, and no progress
+  });
+
+  test("loads progress for the session user only", async () => {
+    authApi.getSession.mockImplementation(async () => signedInSession);
+    prismaFake.sheet.findUnique.mockImplementation(async () => ({
+      ...sheet,
+      subjects: [subject("arrays")],
+    }));
+    const tree = await SheetPage(params("dsa-placement-sheet"));
+    const list = findElement(tree, SubjectList);
+    expect(list?.props.viewer).toBeTruthy();
+    for (const fn of [
+      prismaFake.userProblemProgress.findMany,
+      prismaFake.userTopicProgress.findMany,
+    ]) {
+      const args = fn.mock.calls.at(-1)?.[0] as { where: { userId: string } };
+      expect(args.where.userId).toBe("user-1");
+    }
   });
 
   test("uses the sheet for metadata, and a fallback when missing", async () => {

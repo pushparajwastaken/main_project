@@ -23,6 +23,7 @@ function topicFromPath(path: string): RoadmapTopic {
   const topic = subject?.topics.find((t) => t.slug === topicSlug);
   if (!sheet || !subject || !topic) throw new Error(`unknown topic ${path}`);
   return {
+    id: path,
     slug: topic.slug,
     title: topic.title,
     problemCount: topic.problems?.length ?? 0,
@@ -112,6 +113,7 @@ describe("seeded DSA roadmap", () => {
 // ─── Unit behaviour ──────────────────────────────────────────────────────────
 
 const topic = (slug: string): RoadmapTopic => ({
+  id: slug,
   slug,
   title: slug.toUpperCase(),
   problemCount: 1,
