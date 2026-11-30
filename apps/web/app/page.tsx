@@ -9,13 +9,19 @@ export default function HomePage() {
       <p className="text-muted-foreground">
         Learning sheets, roadmaps and progress tracking.
       </p>
-      <div className="flex gap-2">
-        <Link href={SIGN_UP_PATH} className={buttonVariants({ size: "lg" })}>
+      <div className="flex flex-wrap gap-2">
+        <Link href="/sheets" className={buttonVariants({ size: "lg" })}>
+          Browse sheets
+        </Link>
+        <Link
+          href={SIGN_UP_PATH}
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+        >
           Get started
         </Link>
         <Link
           href={DEFAULT_SIGNED_IN_PATH}
-          className={buttonVariants({ size: "lg", variant: "outline" })}
+          className={buttonVariants({ size: "lg", variant: "ghost" })}
         >
           Dashboard
         </Link>

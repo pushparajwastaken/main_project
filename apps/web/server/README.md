@@ -8,3 +8,5 @@ Files here start with `import "server-only";` so they can never be bundled into 
 - `session.ts` — `getSession()` (per-request cached), `requireSession(returnTo)` for protected pages, `redirectIfSignedIn(next)` for auth pages.
 - `auth-actions.ts` — sign-in / sign-up / sign-out server actions used by `features/auth` forms.
 - `auth-errors.ts` — maps Better Auth error codes to user-facing messages.
+- `sheets.ts` — public learning content (`listSheets`, `getSheetBySlug`). No session, no progress tables.
+- `test-helpers.ts` — shared `bun test` fakes for Next request APIs, Better Auth and Prisma.

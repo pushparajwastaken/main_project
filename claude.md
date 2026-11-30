@@ -206,11 +206,12 @@ The uploaded repository snapshot currently shows:
 - `apps/docs` was removed; `apps/web` is the only app and renders a placeholder home page.
 - `@repo/db` exports a singleton `prisma` client (Prisma 7 + `@prisma/adapter-pg`) and the generated types. Import it only from server code (`apps/web/server`).
 - Better Auth is wired (`apps/web/server/auth.ts`, route `app/api/auth/[...all]/route.ts`). Email/password sign-in and sign-up live at `/sign-in` and `/sign-up` (server actions in `server/auth-actions.ts`); `/dashboard` is the protected landing page. Protect a page with `await requireSession("/path")` from `server/session.ts` (use `getSession()` to read optionally); post-auth redirects go through `getPostAuthRedirect` in `lib/auth-routes.ts`. No email verification, password reset or admin area yet.
-- The shared UI package contains shadcn `button`, `card`, `input`, `label` and `sonner` (Toaster is mounted in the root layout).
+- The shared UI package contains shadcn `accordion`, `badge`, `button`, `card`, `input`, `label` and `sonner` (Toaster is mounted in the root layout). The theme adds `success`/`warning` colours and Emil's `--ease-out`/`--ease-in-out` curves (so `ease-out` utilities use the strong curve).
 - The Prisma schema and SQL migrations define a learning-content and progress data model.
 - On the maintainer's Windows machine, an Application Control policy blocks Bun's `.exe` shims in `node_modules/.bin`, so `bun run <script>` can fail with `bun: unknown error`. Invoke tools with `bun x <tool>` (e.g. `bun x tsc --noEmit`, `bun x next build`) as a workaround there. CI (Linux) is unaffected.
-- No application service layer, learning-dashboard features, or progress mutations exist yet.
-- Tests use `bun test` (`bun run test` via Turborepo; `bun test` inside `apps/web` or `packages/db`). Server code is tested with module mocks from `apps/web/server/auth-test-helpers.ts`.
+- Public learning content: `/sheets` (cards) and `/sheets/[slug]` (subjects as a Base UI accordion with topics, problems and resources), read via `server/sheets.ts` (`listSheets`, `getSheetBySlug`; per-request cached, ordered by `position`, never touches user data). Both routes are `force-dynamic` so builds need no database. Problem rows and subject headers reserve a leading slot for future progress UI.
+- No progress mutations, bookmarks or learning-dashboard features exist yet.
+- Tests use `bun test` (`bun run test` via Turborepo; `bun test` inside `apps/web` or `packages/db`). Server code is tested with module mocks from `apps/web/server/test-helpers.ts`.
 
 These are observations about this snapshot. Re-check the repository before relying on them because the code may evolve. Do not create duplicate infrastructure if later commits have already introduced it.
 

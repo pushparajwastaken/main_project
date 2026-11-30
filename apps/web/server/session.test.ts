@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import {
   authApi,
   captureRedirect,
-  installAuthMocks,
+  installServerMocks,
   requestHeaders,
   resetAuthApi,
-} from "./auth-test-helpers";
+} from "./test-helpers";
 
-installAuthMocks();
+installServerMocks();
 const { getSession, redirectIfSignedIn, requireSession } =
   await import("./session");
 

@@ -6,6 +6,7 @@ import {
   CardTitle,
 } from "@repo/ui/components/card";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { signOutAction } from "@/server/auth-actions";
 import { requireSession } from "@/server/session";
 
@@ -37,6 +38,16 @@ export default async function DashboardPage() {
           </dl>
         </CardContent>
       </Card>
+      <p className="text-sm text-muted-foreground">
+        Pick up where you left off in the{" "}
+        <Link
+          href="/sheets"
+          className="text-foreground underline underline-offset-4"
+        >
+          learning sheets
+        </Link>
+        .
+      </p>
     </main>
   );
 }

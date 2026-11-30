@@ -1,10 +1,17 @@
-// Test-only helpers: replace Next.js request APIs and the Better Auth instance
-// with in-memory fakes so server code can be exercised under `bun test`.
+// Test-only helpers: replace Next.js request APIs, the Better Auth instance and
+// the Prisma client with in-memory fakes so server code runs under `bun test`.
+// Bun's module mocks are process-wide, so every server test shares these.
 import { mock } from "bun:test";
 
 export class RedirectSignal extends Error {
   constructor(readonly url: string) {
     super(`redirect:${url}`);
+  }
+}
+
+export class NotFoundSignal extends Error {
+  constructor() {
+    super("notFound");
   }
 }
 
@@ -19,6 +26,22 @@ export const authApi = {
   signOut: mock<ApiCall>(async () => ({})),
 };
 
+type Query = (args: unknown) => Promise<unknown>;
+
+export const prismaFake = {
+  sheet: {
+    findMany: mock<Query>(async () => []),
+    findUnique: mock<Query>(async () => null),
+  },
+};
+
+export function resetPrismaFake() {
+  prismaFake.sheet.findMany.mockReset();
+  prismaFake.sheet.findMany.mockImplementation(async () => []);
+  prismaFake.sheet.findUnique.mockReset();
+  prismaFake.sheet.findUnique.mockImplementation(async () => null);
+}
+
 export function resetAuthApi() {
   authApi.getSession.mockReset();
   authApi.getSession.mockImplementation(async () => null);
@@ -31,15 +54,19 @@ export function resetAuthApi() {
 }
 
 /** Must run before the module under test is imported. */
-export function installAuthMocks() {
+export function installServerMocks() {
   mock.module("server-only", () => ({}));
   mock.module("next/headers", () => ({ headers: async () => requestHeaders }));
   mock.module("next/navigation", () => ({
     redirect: (url: string): never => {
       throw new RedirectSignal(url);
     },
+    notFound: (): never => {
+      throw new NotFoundSignal();
+    },
   }));
   mock.module("./auth", () => ({ auth: { api: authApi } }));
+  mock.module("@repo/db", () => ({ prisma: prismaFake }));
 }
 
 /** Runs `fn` and returns the URL it redirected to (fails if it did not). */

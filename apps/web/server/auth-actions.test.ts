@@ -4,12 +4,12 @@ import {
   authApi,
   captureRedirect,
   formData,
-  installAuthMocks,
+  installServerMocks,
   requestHeaders,
   resetAuthApi,
-} from "./auth-test-helpers";
+} from "./test-helpers";
 
-installAuthMocks();
+installServerMocks();
 const { signInAction, signOutAction, signUpAction } =
   await import("./auth-actions");
 
