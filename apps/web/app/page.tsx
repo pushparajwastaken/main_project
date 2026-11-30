@@ -14,6 +14,12 @@ export default function HomePage() {
           Browse sheets
         </Link>
         <Link
+          href="/roadmaps"
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+        >
+          Roadmaps
+        </Link>
+        <Link
           href={SIGN_UP_PATH}
           className={buttonVariants({ size: "lg", variant: "outline" })}
         >

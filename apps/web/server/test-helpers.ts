@@ -33,13 +33,19 @@ export const prismaFake = {
     findMany: mock<Query>(async () => []),
     findUnique: mock<Query>(async () => null),
   },
+  roadmap: {
+    findMany: mock<Query>(async () => []),
+    findUnique: mock<Query>(async () => null),
+  },
 };
 
 export function resetPrismaFake() {
-  prismaFake.sheet.findMany.mockReset();
-  prismaFake.sheet.findMany.mockImplementation(async () => []);
-  prismaFake.sheet.findUnique.mockReset();
-  prismaFake.sheet.findUnique.mockImplementation(async () => null);
+  for (const model of [prismaFake.sheet, prismaFake.roadmap]) {
+    model.findMany.mockReset();
+    model.findMany.mockImplementation(async () => []);
+    model.findUnique.mockReset();
+    model.findUnique.mockImplementation(async () => null);
+  }
 }
 
 export function resetAuthApi() {

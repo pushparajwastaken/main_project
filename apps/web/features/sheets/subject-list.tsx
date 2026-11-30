@@ -11,15 +11,20 @@ import { TopicSection } from "./topic-section";
 
 /**
  * Subjects as collapsible sections (Base UI accordion: keyboard operable,
- * aria-expanded/aria-controls wired). Several can be open at once; the first
- * starts open so the page never looks empty.
+ * aria-expanded/aria-controls wired). Several can be open at once.
+ * `defaultOpen` comes from `resolveOpenSubjects` (first subject, or `?open=`).
  */
-export function SubjectList({ subjects }: { subjects: SheetSubject[] }) {
-  const first = subjects[0];
+export function SubjectList({
+  subjects,
+  defaultOpen,
+}: {
+  subjects: SheetSubject[];
+  defaultOpen: string[];
+}) {
   return (
     <Accordion
       multiple
-      defaultValue={first ? [first.slug] : []}
+      defaultValue={defaultOpen}
       className="overflow-hidden rounded-xl border bg-card"
     >
       {subjects.map((subject, i) => {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SheetStats } from "@/features/sheets/sheet-stats";
 import { SubjectList } from "@/features/sheets/subject-list";
+import { resolveOpenSubjects } from "@/lib/sheet-navigation";
 import { countSheet } from "@/lib/sheet-stats";
 import { getSheetBySlug } from "@/server/sheets";
 
@@ -20,10 +21,15 @@ export async function generateMetadata({
 
 export default async function SheetPage({
   params,
+  searchParams,
 }: PageProps<"/sheets/[slug]">) {
-  const { slug } = await params;
+  const [{ slug }, { open }] = await Promise.all([params, searchParams]);
   const sheet = await getSheetBySlug(slug);
   if (!sheet) notFound();
+  const defaultOpen = resolveOpenSubjects(
+    sheet.subjects.map((subject) => subject.slug),
+    open,
+  );
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-16">
@@ -48,7 +54,7 @@ export default async function SheetPage({
       </header>
 
       {sheet.subjects.length > 0 ? (
-        <SubjectList subjects={sheet.subjects} />
+        <SubjectList subjects={sheet.subjects} defaultOpen={defaultOpen} />
       ) : (
         <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
           This sheet has no subjects yet.

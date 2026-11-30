@@ -10,10 +10,36 @@ import {
 
 installServerMocks();
 const { default: SheetPage, generateMetadata } = await import("./page");
+const { SubjectList } = await import("../../../features/sheets/subject-list");
 
-const params = (slug: string) => ({
+const params = (slug: string, search: Record<string, string> = {}) => ({
   params: Promise.resolve({ slug }),
-  searchParams: Promise.resolve({}),
+  searchParams: Promise.resolve(search),
+});
+
+type Element = { type: unknown; props: Record<string, unknown> };
+
+/** Depth-first search of a React element tree (no rendering needed). */
+function findElement(node: unknown, type: unknown): Element | undefined {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findElement(child, type);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  if (!node || typeof node !== "object" || !("props" in node)) return undefined;
+  const element = node as Element;
+  if (element.type === type) return element;
+  return findElement(element.props.children, type);
+}
+
+const subject = (slug: string) => ({
+  id: slug,
+  slug,
+  title: slug,
+  description: "",
+  topics: [],
 });
 
 const sheet = {
@@ -54,5 +80,21 @@ describe("/sheets/[slug]", () => {
     expect(await generateMetadata(params("nope"))).toEqual({
       title: "Sheet not found",
     });
+  });
+
+  test("?open= expands that subject (for roadmap deep links)", async () => {
+    prismaFake.sheet.findUnique.mockImplementation(async () => ({
+      ...sheet,
+      subjects: [subject("arrays"), subject("graphs")],
+    }));
+    const open = async (search: Record<string, string>) =>
+      findElement(
+        await SheetPage(params("dsa-placement-sheet", search)),
+        SubjectList,
+      )?.props.defaultOpen;
+
+    expect(await open({ open: "graphs" })).toEqual(["graphs"]);
+    expect(await open({})).toEqual(["arrays"]);
+    expect(await open({ open: "not-a-subject" })).toEqual(["arrays"]);
   });
 });

@@ -1,4 +1,5 @@
 import { BookOpenIcon } from "lucide-react";
+import { topicAnchorId } from "../../lib/sheet-navigation";
 import type { SheetTopic } from "../../server/sheets";
 import { DifficultyBadge } from "./difficulty-badge";
 import { ExternalLink } from "./external-link";
@@ -13,10 +14,17 @@ function index(n: number) {
  */
 export function TopicSection({ topic }: { topic: SheetTopic }) {
   const isEmpty = topic.problems.length === 0 && topic.resources.length === 0;
-  const headingId = `topic-${topic.id}`;
+  const anchorId = topicAnchorId(topic.slug);
+  const headingId = `${anchorId}-heading`;
 
   return (
-    <section aria-labelledby={headingId} className="grid gap-3">
+    <section
+      id={anchorId}
+      aria-labelledby={headingId}
+      // Roadmap links land here (#topic-slug): leave breathing room above, and
+      // briefly mark the target so the eye finds it.
+      className="-mx-3 grid scroll-mt-8 gap-3 rounded-lg px-3 py-2 transition-[background-color,box-shadow] duration-300 ease-out target:bg-muted/40 target:ring-1 target:ring-ring/40 motion-reduce:transition-none"
+    >
       <div className="grid gap-1">
         <h3 id={headingId} className="text-sm font-semibold">
           {topic.title}

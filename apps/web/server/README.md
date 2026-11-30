@@ -10,3 +10,4 @@ Files here start with `import "server-only";` so they can never be bundled into 
 - `auth-errors.ts` — maps Better Auth error codes to user-facing messages.
 - `sheets.ts` — public learning content (`listSheets`, `getSheetBySlug`). No session, no progress tables.
 - `test-helpers.ts` — shared `bun test` fakes for Next request APIs, Better Auth and Prisma.
+- `roadmaps.ts` — public roadmaps (`listRoadmaps`, `getRoadmapBySlug`); layout is computed by `lib/roadmap-graph.ts`.
