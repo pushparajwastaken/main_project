@@ -1,4 +1,6 @@
-import { Button } from "@repo/ui/components/button";
+import { buttonVariants } from "@repo/ui/components/button";
+import Link from "next/link";
+import { DEFAULT_SIGNED_IN_PATH, SIGN_UP_PATH } from "@/lib/auth-routes";
 
 export default function HomePage() {
   return (
@@ -7,8 +9,16 @@ export default function HomePage() {
       <p className="text-muted-foreground">
         Learning sheets, roadmaps and progress tracking.
       </p>
-      <div>
-        <Button>Get started</Button>
+      <div className="flex gap-2">
+        <Link href={SIGN_UP_PATH} className={buttonVariants({ size: "lg" })}>
+          Get started
+        </Link>
+        <Link
+          href={DEFAULT_SIGNED_IN_PATH}
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+        >
+          Dashboard
+        </Link>
       </div>
     </main>
   );

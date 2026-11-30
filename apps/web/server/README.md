@@ -5,3 +5,6 @@ Authorization and input validation are enforced here — never trust a client-su
 Files here start with `import "server-only";` so they can never be bundled into client code.
 
 - `auth.ts` — Better Auth instance (`auth.api.getSession({ headers: await headers() })` reads the session).
+- `session.ts` — `getSession()` (per-request cached), `requireSession(returnTo)` for protected pages, `redirectIfSignedIn(next)` for auth pages.
+- `auth-actions.ts` — sign-in / sign-up / sign-out server actions used by `features/auth` forms.
+- `auth-errors.ts` — maps Better Auth error codes to user-facing messages.
