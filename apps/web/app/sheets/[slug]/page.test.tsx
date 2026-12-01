@@ -70,6 +70,7 @@ describe("/sheets/[slug]", () => {
     ).resolves.toBeTruthy();
     expect(prismaFake.userProblemProgress.findMany).not.toHaveBeenCalled();
     expect(prismaFake.userTopicProgress.findMany).not.toHaveBeenCalled();
+    expect(prismaFake.bookmark.findMany).not.toHaveBeenCalled();
     const list = findElement(
       await SheetPage(params("dsa-placement-sheet")),
       SubjectList,
@@ -86,6 +87,11 @@ describe("/sheets/[slug]", () => {
     const tree = await SheetPage(params("dsa-placement-sheet"));
     const list = findElement(tree, SubjectList);
     expect(list?.props.viewer).toBeTruthy();
+    expect(list?.props.saved).toBeTruthy();
+    const [bookmarkArgs] = prismaFake.bookmark.findMany.mock.calls.at(-1) ?? [];
+    expect((bookmarkArgs as { where: { userId: string } }).where.userId).toBe(
+      "user-1",
+    );
     for (const fn of [
       prismaFake.userProblemProgress.findMany,
       prismaFake.userTopicProgress.findMany,

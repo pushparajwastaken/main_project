@@ -5,6 +5,8 @@
 // migration SQL (see 20261130000000_milestone1_foundation):
 //   - RoadmapEdge.fromId <> RoadmapEdge.toId (no self-loops)
 //   - User*Progress: completedAt IS NOT NULL exactly when isCompleted is true
+//   - Bookmark: exactly one of problemId / topicId is set
+//     (see 20261130173728_bookmarks)
 
 generator client {
   provider = "prisma-client"
@@ -36,6 +38,7 @@ model User {
   subjectProgresses UserSubjectProgress[]
   topicProgresses   UserTopicProgress[]
   problemProgresses UserProblemProgress[]
+  bookmarks         Bookmark[]
 }
 
 model Session {
@@ -143,6 +146,7 @@ model Topic {
   resources      Resource[]
   roadmapNodes   RoadmapNode[]
   userProgresses UserTopicProgress[]
+  bookmarks      Bookmark[]
 
   @@unique([subjectId, slug])
   @@index([subjectId, position])
@@ -159,6 +163,7 @@ model Problem {
   topic      Topic       @relation(fields: [topicId], references: [id], onDelete: Cascade)
 
   userProgresses UserProblemProgress[]
+  bookmarks      Bookmark[]
 
   @@unique([topicId, slug])
   @@index([topicId, position])
@@ -282,4 +287,28 @@ model UserProblemProgress {
 
   @@unique([userId, problemId])
   @@index([problemId])
+}
+
+// ─── Bookmarks ────────────────────────────────────────────────────────────────
+// A user's saved problem or topic. One table for both targets: exactly one of
+// problemId / topicId is set (CHECK in migration SQL). Independent of progress:
+// saving never changes completion state, and vice versa.
+// Postgres treats NULLs as distinct, so each @@unique only constrains rows of
+// its own target type: one bookmark per (user, problem) and per (user, topic).
+
+model Bookmark {
+  id        String   @id @default(uuid())
+  userId    String
+  problemId String?
+  topicId   String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem   Problem? @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  topic     Topic?   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId])
+  @@unique([userId, topicId])
+  @@index([userId, createdAt])
+  @@index([problemId])
+  @@index([topicId])
 }

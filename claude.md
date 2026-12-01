@@ -117,7 +117,9 @@ Roadmap
 - Each progress model has a composite uniqueness constraint for `(userId, entityId)`. Preserve this invariant when implementing progress mutations.
 - `Topic.hasProblems` is an explicit schema field; do not silently infer or remove it. The seed sets it to `problems.length > 0`.
 - Content lists are ordered by `position` (non-unique). Slugs: `Sheet`/`Roadmap` globally unique; `Subject`/`Topic`/`Problem` unique within their parent; `Resource` unique by `(topicId, link)`.
-- Deletes cascade from `User` to its auth and progress rows, and down the content tree. `RoadmapNode → Topic` is `Restrict`.
+- Deletes cascade from `User` to its auth, progress and bookmark rows, and down the content tree (deleting a problem/topic removes its bookmarks). `RoadmapNode → Topic` is `Restrict`.
+- **Bookmarks** (`Bookmark`, migration `20261130173728_bookmarks`): one table for saved problems and topics. Exactly one of `problemId` / `topicId` is set (`Bookmark_exactly_one_target_check`); `@@unique([userId, problemId])` and `@@unique([userId, topicId])` allow one bookmark per user and target (NULLs are distinct in Postgres, so each index only constrains its own target type). Only `createdAt` (bookmarks are created or deleted, never updated). Subjects, sheets and resources are not bookmarkable.
+- Bookmarks are independent of progress: bookmark code never reads or writes `User*Progress`, and progress code never touches `Bookmark`.
 - `RoadmapEdge` carries `roadmapId`; composite FKs guarantee both endpoints are in that roadmap. A `CHECK` blocks self-loops.
 - Progress `CHECK`: `completedAt IS NOT NULL` exactly when `isCompleted`.
 - **Progress rules** (single implementation: `apps/web/lib/progress.ts`, shared by every read and the write path):
@@ -220,8 +222,9 @@ The uploaded repository snapshot currently shows:
 - Progress tracking: signed-in users get checkboxes (problems, reading topics), topic/subject/sheet progress on the sheet page, topic states on the roadmap, and overall/per-sheet/recent progress on `/dashboard`. Signed-out visitors see the same public pages without progress. Mutations are the server actions in `server/progress-actions.ts` (session-validated; ids validated with Zod).
 - Public roadmaps: `/roadmaps` (cards) and `/roadmaps/[slug]` (server-rendered graph: nodes at the stored `RoadmapNode.x/y`, read as the node's top-left px and parsed in `lib/roadmap-graph.ts` without changing the stored strings; SVG edges behind; CSS-only `:has()` hover/focus highlighting). Below `md` the graph is replaced by a stage list (stage = longest prerequisite chain). Data via `server/roadmaps.ts`.
 - Roadmap topics deep-link to `/sheets/<sheet>?open=<subject-slug>#<topic-slug>`; the sheet page expands that subject server-side (`lib/sheet-navigation.ts`) and topic sections use the topic slug as their DOM id, so topic slugs must stay unique within a sheet (covered by a test against the seed).
-- No bookmarks, notes or admin features exist yet.
-- `server/progress.integration.test.ts` runs only with `RUN_DB_TESTS=1` against a migrated, seeded Postgres (CI runs it in the migrations job). Run it on its own: unit tests replace `@repo/db` with a fake.
+- Bookmarks: signed-in users save problems (row toggle) and topics (header toggle) on sheet pages; `/saved` (public route, redirects signed-out visitors to sign-in) lists Problems and Topics with sheet · subject · topic context, a link back (`?open=…#topic`) and remove; the dashboard shows the saved count. Logic lives in `server/bookmarks.ts` (`setBookmark` is idempotent: duplicate saves — including concurrent ones that hit the unique index — succeed with one row, removing a missing bookmark is a no-op, unknown targets are rejected); the only mutation is `setBookmarkAction` in `server/bookmark-actions.ts` (session-validated; `kind` ∈ problem|topic + UUID via Zod).
+- No notes or admin features exist yet.
+- `*.integration.test.ts` (progress, bookmarks) run only with `RUN_DB_TESTS=1` against a migrated, seeded Postgres: `RUN_DB_TESTS=1 bun test integration.test` in `apps/web` (CI runs this in the migrations job). Run them apart from the unit tests, which replace `@repo/db` with a fake.
 - Tests use `bun test` (`bun run test` via Turborepo; `bun test` inside `apps/web` or `packages/db`). Server code is tested with module mocks from `apps/web/server/test-helpers.ts`.
 
 These are observations about this snapshot. Re-check the repository before relying on them because the code may evolve. Do not create duplicate infrastructure if later commits have already introduced it.

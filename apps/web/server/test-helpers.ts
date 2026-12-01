@@ -31,7 +31,11 @@ type Query = (args: unknown) => Promise<unknown>;
 const model = () => ({
   findMany: mock<Query>(async () => []),
   findUnique: mock<Query>(async () => null),
+  findFirst: mock<Query>(async () => null),
   upsert: mock<Query>(async () => ({})),
+  create: mock<Query>(async () => ({})),
+  deleteMany: mock<Query>(async () => ({ count: 0 })),
+  count: mock<Query>(async () => 0),
 });
 
 const models = {
@@ -43,6 +47,7 @@ const models = {
   userTopicProgress: model(),
   userSubjectProgress: model(),
   userSheetProgress: model(),
+  bookmark: model(),
 };
 
 /**
@@ -60,6 +65,13 @@ export const prismaFake = {
   ),
 };
 
+/** Stand-in for Prisma's known request error (e.g. P2002 unique violation). */
+export class FakeKnownRequestError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+
 export const revalidatePathMock = mock<(path: string, type?: string) => void>(
   () => {},
 );
@@ -72,6 +84,14 @@ export function resetPrismaFake() {
     m.findUnique.mockImplementation(async () => null);
     m.upsert.mockReset();
     m.upsert.mockImplementation(async () => ({}));
+    m.findFirst.mockReset();
+    m.findFirst.mockImplementation(async () => null);
+    m.create.mockReset();
+    m.create.mockImplementation(async () => ({}));
+    m.deleteMany.mockReset();
+    m.deleteMany.mockImplementation(async () => ({ count: 0 }));
+    m.count.mockReset();
+    m.count.mockImplementation(async () => 0);
   }
   prismaFake.$executeRaw.mockClear();
   prismaFake.$transaction.mockClear();
@@ -108,7 +128,10 @@ export function installServerMocks() {
     },
   }));
   mock.module("./auth", () => ({ auth: { api: authApi } }));
-  mock.module("@repo/db", () => ({ prisma: prismaFake }));
+  mock.module("@repo/db", () => ({
+    prisma: prismaFake,
+    Prisma: { PrismaClientKnownRequestError: FakeKnownRequestError },
+  }));
   mock.module("next/cache", () => ({ revalidatePath: revalidatePathMock }));
 }
 

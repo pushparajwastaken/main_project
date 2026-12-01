@@ -8,6 +8,7 @@ import { SubjectList } from "@/features/sheets/subject-list";
 import { buildAuthHref, SIGN_IN_PATH } from "@/lib/auth-routes";
 import { resolveOpenSubjects } from "@/lib/sheet-navigation";
 import { countSheet } from "@/lib/sheet-stats";
+import { getSavedIdsForSheet } from "@/server/bookmarks";
 import { getSheetProgressForUser } from "@/server/progress";
 import { getSession } from "@/server/session";
 import { getSheetBySlug } from "@/server/sheets";
@@ -34,9 +35,14 @@ export default async function SheetPage({
     getSession(),
   ]);
   if (!sheet) notFound();
-  const viewer = session
-    ? await getSheetProgressForUser(session.user.id, sheet)
-    : null;
+  // Personal data (progress, bookmarks) only for signed-in users; the two are
+  // loaded independently.
+  const [viewer, saved] = session
+    ? await Promise.all([
+        getSheetProgressForUser(session.user.id, sheet),
+        getSavedIdsForSheet(session.user.id, sheet.id),
+      ])
+    : [null, null];
   const defaultOpen = resolveOpenSubjects(
     sheet.subjects.map((subject) => subject.slug),
     open,
@@ -72,6 +78,7 @@ export default async function SheetPage({
           subjects={sheet.subjects}
           defaultOpen={defaultOpen}
           viewer={viewer}
+          saved={saved}
         />
       ) : (
         <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">

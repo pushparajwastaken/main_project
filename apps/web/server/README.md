@@ -13,3 +13,5 @@ Files here start with `import "server-only";` so they can never be bundled into 
 - `roadmaps.ts` — public roadmaps (`listRoadmaps`, `getRoadmapBySlug`); layout is computed by `lib/roadmap-graph.ts`.
 - `progress.ts` — progress reads (sheet, roadmap topics, dashboard) and `applyProgressChange` (transactional, advisory-locked writes). Rules live in `lib/progress.ts`.
 - `progress-actions.ts` — `setProblemCompletion` / `setTopicStudied` server actions (session-validated).
+- `bookmarks.ts` — saved problems/topics (`setBookmark`, `listBookmarks`, `countBookmarks`, `getSavedIdsForSheet`). Independent of progress.
+- `bookmark-actions.ts` — `setBookmarkAction` server action (session-validated).

@@ -1,7 +1,9 @@
 import { cn } from "@repo/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
 import { topicAnchorId } from "../../lib/sheet-navigation";
+import type { SavedIds } from "../../server/bookmarks";
 import type { SheetViewerProgress } from "../../server/progress";
+import { BookmarkToggle } from "../bookmarks/bookmark-toggle";
 import type { SheetTopic } from "../../server/sheets";
 import { ProgressCheckbox } from "../progress/progress-checkbox";
 import { ProgressStatus } from "../progress/progress-status";
@@ -20,9 +22,12 @@ function index(n: number) {
 export function TopicSection({
   topic,
   viewer,
+  saved,
 }: {
   topic: SheetTopic;
   viewer: SheetViewerProgress | null;
+  /** The signed-in user's bookmarks in this sheet; null for visitors. */
+  saved: SavedIds | null;
 }) {
   const isEmpty = topic.problems.length === 0 && topic.resources.length === 0;
   const anchorId = topicAnchorId(topic.slug);
@@ -39,11 +44,22 @@ export function TopicSection({
       className="-mx-3 grid scroll-mt-8 gap-3 rounded-lg px-3 py-2 transition-[background-color,box-shadow] duration-300 ease-out target:bg-muted/40 target:ring-1 target:ring-ring/40 motion-reduce:transition-none"
     >
       <div className="grid gap-1">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <h3 id={headingId} className="text-sm font-semibold">
             {topic.title}
           </h3>
-          {progress?.counts ? <ProgressStatus progress={progress} /> : null}
+          <span className="flex shrink-0 items-center gap-1">
+            {progress?.counts ? <ProgressStatus progress={progress} /> : null}
+            {saved ? (
+              <BookmarkToggle
+                kind="topic"
+                id={topic.id}
+                title={topic.title}
+                saved={saved.topicIds.has(topic.id)}
+                className="-my-1"
+              />
+            ) : null}
+          </span>
         </div>
         {topic.description ? (
           <p className="text-sm text-muted-foreground">{topic.description}</p>
@@ -68,7 +84,12 @@ export function TopicSection({
             return (
               <li
                 key={problem.id}
-                className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 border-t py-2.5 first:border-t-0 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]"
+                className={cn(
+                  "grid items-center gap-x-3 border-t py-2.5 first:border-t-0",
+                  saved
+                    ? "grid-cols-[2rem_minmax(0,1fr)_auto_auto] sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_auto]"
+                    : "grid-cols-[2rem_minmax(0,1fr)_auto] sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]",
+                )}
               >
                 {viewer ? (
                   <ProgressCheckbox
@@ -104,6 +125,15 @@ export function TopicSection({
                 ) : (
                   <span />
                 )}
+                {saved ? (
+                  <BookmarkToggle
+                    kind="problem"
+                    id={problem.id}
+                    title={problem.title}
+                    saved={saved.problemIds.has(problem.id)}
+                    className="-my-1"
+                  />
+                ) : null}
               </li>
             );
           })}

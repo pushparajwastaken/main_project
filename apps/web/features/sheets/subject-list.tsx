@@ -6,6 +6,7 @@ import {
 } from "@repo/ui/components/accordion";
 import { CheckCircle2Icon } from "lucide-react";
 import { countSheet } from "../../lib/sheet-stats";
+import type { SavedIds } from "../../server/bookmarks";
 import type { SheetViewerProgress } from "../../server/progress";
 import type { SheetSubject } from "../../server/sheets";
 import { ProgressMeter } from "../progress/progress-meter";
@@ -23,10 +24,12 @@ export function SubjectList({
   subjects,
   defaultOpen,
   viewer,
+  saved,
 }: {
   subjects: SheetSubject[];
   defaultOpen: string[];
   viewer: SheetViewerProgress | null;
+  saved: SavedIds | null;
 }) {
   return (
     <Accordion
@@ -95,7 +98,12 @@ export function SubjectList({
                   ) : null}
                 </div>
                 {subject.topics.map((topic) => (
-                  <TopicSection key={topic.id} topic={topic} viewer={viewer} />
+                  <TopicSection
+                    key={topic.id}
+                    topic={topic}
+                    viewer={viewer}
+                    saved={saved}
+                  />
                 ))}
               </div>
             </AccordionContent>
