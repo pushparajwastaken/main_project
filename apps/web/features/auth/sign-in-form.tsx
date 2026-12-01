@@ -46,7 +46,7 @@ export function SignInForm({
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </Button>
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-center type-body-sm text-muted-foreground">
         New to PlacedIn?{" "}
         <Link
           href={signUpHref}

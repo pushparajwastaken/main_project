@@ -31,7 +31,7 @@ export function TopicStateLine({
   progress: TopicProgress | undefined;
   className?: string;
 }) {
-  const base = cn("font-mono text-[11px]", className);
+  const base = cn("type-meta-sm", className);
   if (progress?.state === "completed") {
     return (
       // aria-hidden: the node's screen-reader text already states this.

@@ -34,17 +34,24 @@ function GraphNodeLink({
       data-state={topicProgress?.state}
       title={node.topic.title}
       className={cn(
-        "flex h-full flex-col justify-between rounded-lg border bg-background px-3 py-2.5 shadow-xs outline-none hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50",
+        "flex h-full flex-col gap-1 rounded-lg border bg-background px-3 py-2.5 shadow-xs outline-none hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50",
         topicProgress && STATE_BORDER[topicProgress.state],
       )}
     >
-      <span className="truncate font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
+      <span
+        title={node.topic.subject.title}
+        className="truncate type-meta-sm text-muted-foreground"
+      >
         {node.topic.subject.title}
       </span>
-      <span className="line-clamp-1 text-sm font-semibold tracking-tight">
+      <span className="line-clamp-2 shrink-0 type-heading-sm">
         {node.topic.title}
       </span>
-      <TopicStateLine topic={node.topic} progress={topicProgress} />
+      <TopicStateLine
+        topic={node.topic}
+        progress={topicProgress}
+        className="mt-auto"
+      />
       {/* Text alternative for the edges drawn in the SVG (and the state). */}
       <span className="sr-only">
         {state ? `. ${state}` : ""}
@@ -61,7 +68,7 @@ function GraphNodeLink({
 
 function Legend({ withProgress }: { withProgress: boolean }) {
   return (
-    <figcaption className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-muted-foreground">
+    <figcaption className="flex flex-wrap items-center gap-x-6 gap-y-2 type-meta text-muted-foreground">
       {withProgress ? (
         <StateLegend />
       ) : (
@@ -110,7 +117,7 @@ export function RoadmapGraphView({
       aria-label={`${title}: ${graph.nodes.length} topics connected by ${graph.edges.length} prerequisites`}
       className="hidden gap-4 md:grid"
     >
-      <div className="overflow-x-auto rounded-xl border bg-card/50 p-4 [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [background-size:20px_20px]">
+      <div className="overflow-x-auto rounded-xl border bg-card/50 p-2 [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [background-size:20px_20px]">
         <div
           data-roadmap-graph
           className="relative mx-auto"

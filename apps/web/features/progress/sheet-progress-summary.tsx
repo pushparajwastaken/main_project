@@ -12,7 +12,7 @@ export function SheetProgressSummary({
 }) {
   if (!progress) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="type-body-sm text-muted-foreground">
         <Link
           href={signInHref}
           className="text-foreground underline underline-offset-4"
@@ -27,15 +27,13 @@ export function SheetProgressSummary({
   return (
     <div className="grid max-w-md gap-2">
       <div className="flex items-baseline justify-between gap-4">
-        <p className="text-sm">
-          <span className="font-mono text-2xl font-semibold tracking-tight tabular-nums">
-            {progress.percent}%
-          </span>{" "}
+        <p className="type-body-sm">
+          <span className="type-display-stat">{progress.percent}%</span>{" "}
           <span className="text-muted-foreground">
             {progress.isComplete ? "complete" : "done"}
           </span>
         </p>
-        <p className="font-mono text-xs text-muted-foreground tabular-nums">
+        <p className="type-meta text-muted-foreground">
           {progress.done} of {progress.total}
         </p>
       </div>

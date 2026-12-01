@@ -16,18 +16,13 @@ export default async function SavedPage() {
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-10 px-6 py-12 sm:py-16">
       <header className="grid gap-3">
-        <p className="font-mono text-xs text-muted-foreground">~/saved</p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Saved
-        </h1>
-        <p className="max-w-2xl text-muted-foreground">
+        <p className="type-meta text-muted-foreground">~/saved</p>
+        <h1 className="type-display-lg">Saved</h1>
+        <p className="max-w-2xl type-body-lg text-muted-foreground">
           Problems and topics you&apos;ve bookmarked to come back to. Saving
           something doesn&apos;t change your progress.
         </p>
-        <nav
-          aria-label="Saved sections"
-          className="flex gap-4 font-mono text-xs"
-        >
+        <nav aria-label="Saved sections" className="flex gap-4 type-meta">
           <a
             href="#problems"
             className="rounded-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -50,10 +45,10 @@ export default async function SavedPage() {
       >
         <h2
           id="problems-heading"
-          className="flex items-baseline gap-2 text-lg font-semibold tracking-tight"
+          className="flex items-baseline gap-2 type-heading-lg"
         >
           Problems
-          <span className="font-mono text-xs font-normal text-muted-foreground">
+          <span className="type-meta text-muted-foreground">
             {problems.length}
           </span>
         </h2>
@@ -67,10 +62,10 @@ export default async function SavedPage() {
       >
         <h2
           id="topics-heading"
-          className="flex items-baseline gap-2 text-lg font-semibold tracking-tight"
+          className="flex items-baseline gap-2 type-heading-lg"
         >
           Topics
-          <span className="font-mono text-xs font-normal text-muted-foreground">
+          <span className="type-meta text-muted-foreground">
             {topics.length}
           </span>
         </h2>

@@ -18,9 +18,7 @@ function Section({
 }) {
   return (
     <section className="grid content-start gap-4 rounded-xl border bg-card p-5">
-      <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
-        {title}
-      </h2>
+      <h2 className="type-eyebrow text-muted-foreground">{title}</h2>
       {children}
     </section>
   );
@@ -36,10 +34,8 @@ export function DashboardProgress({ data }: { data: Data }) {
         <Section title="Overall progress">
           <div className="grid gap-2">
             <p className="flex items-baseline justify-between gap-4">
-              <span className="font-mono text-3xl font-semibold tracking-tight tabular-nums">
-                {overall.percent}%
-              </span>
-              <span className="font-mono text-xs text-muted-foreground tabular-nums">
+              <span className="type-display-stat">{overall.percent}%</span>
+              <span className="type-meta text-muted-foreground">
                 {overall.done} of {overall.total} done
               </span>
             </p>
@@ -50,7 +46,7 @@ export function DashboardProgress({ data }: { data: Data }) {
               className="h-2"
             />
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="type-caption text-muted-foreground">
             Counts the problems you&apos;ve marked done and the reading topics
             you&apos;ve marked as studied.
           </p>
@@ -58,7 +54,7 @@ export function DashboardProgress({ data }: { data: Data }) {
 
         <Section title="Sheets">
           {sheets.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="type-body-sm text-muted-foreground">
               No sheets have been published yet.
             </p>
           ) : (
@@ -68,11 +64,11 @@ export function DashboardProgress({ data }: { data: Data }) {
                   <div className="flex items-baseline justify-between gap-4">
                     <Link
                       href={`/sheets/${slug}`}
-                      className="rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="rounded-sm type-heading-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       {title}
                     </Link>
-                    <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-muted-foreground tabular-nums">
+                    <span className="inline-flex shrink-0 items-center gap-1 type-meta text-muted-foreground">
                       {progress.isComplete ? (
                         <CheckCircle2Icon
                           aria-hidden
@@ -96,7 +92,7 @@ export function DashboardProgress({ data }: { data: Data }) {
 
       <Section title="Recently completed">
         {recent.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="type-body-sm text-muted-foreground">
             Nothing yet. Tick a problem on a{" "}
             <Link
               href="/sheets"
@@ -120,18 +116,18 @@ export function DashboardProgress({ data }: { data: Data }) {
                       topic.subjectSlug,
                       topic.slug,
                     )}
-                    className="min-w-0 rounded-sm text-sm font-medium break-words underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="min-w-0 rounded-sm type-body-sm font-medium break-words underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     {problem.title}
                   </a>
                   <time
                     dateTime={completedAt.toISOString()}
-                    className="shrink-0 font-mono text-[11px] text-muted-foreground"
+                    className="shrink-0 type-meta-sm text-muted-foreground"
                   >
                     {dateFormat.format(completedAt)}
                   </time>
                 </div>
-                <p className="font-mono text-[11px] text-muted-foreground">
+                <p className="type-meta-sm text-muted-foreground">
                   {sheet.title} · {topic.title}
                 </p>
               </li>

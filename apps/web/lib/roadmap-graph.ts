@@ -4,8 +4,8 @@ import { sheetTopicHref } from "./sheet-navigation";
 // stored (see CLAUDE.md): RoadmapNode.x / .y are numeric strings giving the
 // node's top-left corner in px. They are parsed here, never rewritten.
 
-export const NODE_WIDTH = 200;
-export const NODE_HEIGHT = 76;
+export const NODE_WIDTH = 220;
+export const NODE_HEIGHT = 100;
 /** Room around the canvas so strokes and focus rings are not clipped. */
 export const CANVAS_PADDING = 8;
 

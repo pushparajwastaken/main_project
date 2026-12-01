@@ -70,7 +70,7 @@ export function SignUpForm({
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Creating account…" : "Create account"}
       </Button>
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-center type-body-sm text-muted-foreground">
         Already have an account?{" "}
         <Link
           href={signInHref}

@@ -25,7 +25,7 @@ export default async function SignInPage({
     <>
       <CardHeader>
         <CardTitle>
-          <h1>Sign in</h1>
+          <h1 className="type-heading-lg">Sign in</h1>
         </CardTitle>
         <CardDescription>Welcome back to PlacedIn.</CardDescription>
       </CardHeader>

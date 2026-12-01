@@ -1,0 +1,170 @@
+/*
+ * PlacedIn type system — the only place type styles are defined.
+ * Use these utilities (`type-heading-lg`, `type-meta`, ...) instead of raw
+ * font-family / size / tracking classes. Colour is never set here.
+ *
+ * Families (see apps/web/app/fonts.ts, docs/typography.md):
+ *   display  Syne            uppercase accent: hero, index titles, big numbers
+ *   heading  Space Grotesk   UI: headings, card titles, buttons, nav, labels
+ *   sans     Inter           body: paragraphs, descriptions, forms
+ *   mono     JetBrains Mono  technical metadata — the brand signature
+ *
+ * Sizes marked "fluid" scale with the viewport between the two clamp() ends
+ * (≈375px → ≈1280px). Display styles are for a few words only — never for
+ * paragraphs or dense learning content.
+ */
+
+/* ─── Display (Syne, uppercase accent) ──────────────────────────────────── */
+
+/* Hero wordmark / landing headline. Fluid 36 → 88px (Syne caps are wide:
+   keeps an 8-letter word inside a 375px screen). */
+@utility type-display-xl {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 0.6rem + 7.2vw, 5.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Index-page and major section titles. Fluid 32 → 52px. */
+@utility type-display-lg {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.45rem + 2.4vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Large numerical highlights (percentages, totals). Fluid 30 → 40px. */
+@utility type-display-stat {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.875rem, 1.6rem + 1vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ─── Headings (Space Grotesk) ──────────────────────────────────────────── */
+
+/* Content page titles (a sheet's or roadmap's name). Fluid 30 → 44px. */
+@utility type-heading-xl {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Section headings, auth card titles. Fluid 22 → 28px. */
+@utility type-heading-lg {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Card titles, subject names. 18px. */
+@utility type-heading-md {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+/* Topic titles and other small headings inside dense content. 15px. */
+@utility type-heading-sm {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+/* ─── Body (Inter) ──────────────────────────────────────────────────────── */
+
+/* Lead paragraphs under page titles. Fluid 17 → 19px; keep lines ≤ ~70ch. */
+@utility type-body-lg {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.6;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+
+/* Default reading size. 16px. */
+@utility type-body-md {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: -0.003em;
+}
+
+/* Descriptions, list items, problem titles, form messages. 14px. */
+@utility type-body-sm {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+/* Supporting information. 12px. */
+@utility type-caption {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+/* ─── Interactive labels (Space Grotesk) ────────────────────────────────── */
+
+/* Buttons, navigation, toggles. 14px. */
+@utility type-label {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+
+/* ─── Technical metadata (JetBrains Mono — brand signature) ─────────────── */
+
+/* Counters, paths (~/sheets/slug), stats lines. 12px. */
+@utility type-meta {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact metadata in tight spots (badges, graph nodes). 11px. */
+@utility type-meta-sm {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small uppercase annotations ("RESOURCES", "OVERALL PROGRESS"). 11px. */
+@utility type-eyebrow {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

@@ -21,11 +21,7 @@ export function DifficultyBadge({ difficulty }: { difficulty: Difficulty }) {
   const { label, className } = STYLES[difficulty];
   return (
     <span
-      className={cn(
-        badgeVariants({ variant: "outline" }),
-        "w-16 font-mono text-[11px] tracking-tight",
-        className,
-      )}
+      className={cn(badgeVariants({ variant: "outline" }), "w-16", className)}
     >
       {label}
     </span>

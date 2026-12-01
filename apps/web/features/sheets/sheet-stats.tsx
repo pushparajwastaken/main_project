@@ -20,12 +20,7 @@ export function SheetStats({
   ].filter((part): part is string => Boolean(part));
 
   return (
-    <p
-      className={cn(
-        "font-mono text-xs tracking-tight text-muted-foreground",
-        className,
-      )}
-    >
+    <p className={cn("type-meta text-muted-foreground", className)}>
       {parts.join(" · ")}
     </p>
   );

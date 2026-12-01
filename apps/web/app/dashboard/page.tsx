@@ -25,22 +25,20 @@ export default async function DashboardPage() {
     <main className="mx-auto flex max-w-5xl flex-col gap-8 px-6 py-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-1">
-          <p className="font-mono text-xs text-muted-foreground">~/dashboard</p>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Welcome back, {user.name}
-          </h1>
-          <p className="text-sm break-all text-muted-foreground">
+          <p className="type-meta text-muted-foreground">~/dashboard</p>
+          <h1 className="type-heading-xl">Welcome back, {user.name}</h1>
+          <p className="type-body-sm break-all text-muted-foreground">
             {user.email}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href="/saved"
-            className="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 type-label outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <BookmarkIcon aria-hidden className="size-4" />
             Saved
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="type-meta text-muted-foreground">
               {plural(saved.problems, "problem")} ·{" "}
               {plural(saved.topics, "topic")}
             </span>

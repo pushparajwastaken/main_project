@@ -25,7 +25,7 @@ export default async function SignUpPage({
     <>
       <CardHeader>
         <CardTitle>
-          <h1>Create your account</h1>
+          <h1 className="type-heading-lg">Create your account</h1>
         </CardTitle>
         <CardDescription>
           Track your progress across sheets and roadmaps.

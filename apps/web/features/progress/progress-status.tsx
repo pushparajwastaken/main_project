@@ -14,7 +14,7 @@ export function ProgressStatus({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 font-mono text-xs text-success",
+          "inline-flex items-center gap-1 type-meta text-success",
           className,
         )}
       >
@@ -26,7 +26,7 @@ export function ProgressStatus({
   return (
     <span
       className={cn(
-        "font-mono text-xs tabular-nums",
+        "type-meta",
         progress.done > 0 ? "text-foreground" : "text-muted-foreground",
         className,
       )}

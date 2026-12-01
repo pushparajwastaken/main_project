@@ -18,9 +18,7 @@ function Breadcrumb({
   const parts = [item.sheet.title, item.subject.title];
   if (includeTopic) parts.push(item.topic.title);
   return (
-    <p className="font-mono text-[11px] text-muted-foreground">
-      {parts.join(" · ")}
-    </p>
+    <p className="type-meta-sm text-muted-foreground">{parts.join(" · ")}</p>
   );
 }
 
@@ -28,7 +26,7 @@ function SavedDate({ date }: { date: Date }) {
   return (
     <time
       dateTime={date.toISOString()}
-      className="shrink-0 font-mono text-[11px] text-muted-foreground"
+      className="shrink-0 type-meta-sm text-muted-foreground"
     >
       Saved {dateFormat.format(date)}
     </time>
@@ -37,7 +35,7 @@ function SavedDate({ date }: { date: Date }) {
 
 function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+    <p className="rounded-xl border border-dashed p-6 text-center type-body-sm text-muted-foreground">
       {children}
     </p>
   );
@@ -46,7 +44,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 // Links back to the sheet are plain <a>: a full load lets the browser scroll to
 // #topic and apply :target natively (as on the roadmap).
 const backLink =
-  "rounded-sm font-medium break-words underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
+  "rounded-sm type-heading-sm break-words underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function SavedProblems({ items }: { items: SavedProblem[] }) {
   if (items.length === 0) {
@@ -78,7 +76,7 @@ export function SavedProblems({ items }: { items: SavedProblem[] }) {
               {item.problem.link ? (
                 <ExternalLink
                   href={item.problem.link}
-                  className="font-mono text-[11px] text-muted-foreground"
+                  className="type-meta-sm text-muted-foreground"
                 >
                   Open on LeetCode
                 </ExternalLink>

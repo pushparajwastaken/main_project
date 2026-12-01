@@ -28,7 +28,7 @@ export function FormField({
         {...inputProps}
       />
       {error ? (
-        <p id={errorId} className="text-sm text-destructive">
+        <p id={errorId} className="type-body-sm text-destructive">
           {error}
         </p>
       ) : null}

@@ -54,17 +54,17 @@ export default async function SheetPage({
         <nav aria-label="Breadcrumb">
           <Link
             href="/sheets"
-            className="inline-flex items-center gap-1.5 rounded-sm font-mono text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="inline-flex items-center gap-1.5 rounded-sm type-meta text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <ArrowLeftIcon aria-hidden className="size-3.5" />
             ~/sheets/<span className="text-foreground">{sheet.slug}</span>
           </Link>
         </nav>
         <div className="grid gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {sheet.title}
-          </h1>
-          <p className="max-w-2xl text-muted-foreground">{sheet.description}</p>
+          <h1 className="type-heading-xl">{sheet.title}</h1>
+          <p className="max-w-2xl type-body-lg text-muted-foreground">
+            {sheet.description}
+          </p>
         </div>
         <SheetStats stats={countSheet(sheet.subjects)} />
         <SheetProgressSummary
@@ -81,7 +81,7 @@ export default async function SheetPage({
           saved={saved}
         />
       ) : (
-        <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed p-8 text-center type-body-sm text-muted-foreground">
           This sheet has no subjects yet.
         </p>
       )}

@@ -47,23 +47,21 @@ export default async function RoadmapPage({
         <nav aria-label="Breadcrumb">
           <Link
             href="/roadmaps"
-            className="inline-flex items-center gap-1.5 rounded-sm font-mono text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="inline-flex items-center gap-1.5 rounded-sm type-meta text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <ArrowLeftIcon aria-hidden className="size-3.5" />
             ~/roadmaps/<span className="text-foreground">{roadmap.slug}</span>
           </Link>
         </nav>
         <div className="grid gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {roadmap.title}
-          </h1>
+          <h1 className="type-heading-xl">{roadmap.title}</h1>
           {roadmap.description ? (
-            <p className="max-w-2xl text-muted-foreground">
+            <p className="max-w-2xl type-body-lg text-muted-foreground">
               {roadmap.description}
             </p>
           ) : null}
         </div>
-        <p className="font-mono text-xs tracking-tight text-muted-foreground">
+        <p className="type-meta text-muted-foreground">
           {graph.nodes.length} topics · {graph.edges.length} prerequisites ·{" "}
           {graph.stages.length} stages
         </p>
@@ -79,7 +77,7 @@ export default async function RoadmapPage({
           <StageList graph={graph} progress={progress} />
         </>
       ) : (
-        <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed p-8 text-center type-body-sm text-muted-foreground">
           This roadmap has no topics yet.
         </p>
       )}

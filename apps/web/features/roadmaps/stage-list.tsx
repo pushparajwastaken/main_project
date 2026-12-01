@@ -24,7 +24,7 @@ export function StageList({
     <ol aria-label="Roadmap stages" className="grid gap-6 md:hidden">
       {graph.stages.map((stage, i) => (
         <li key={i} className="grid gap-3">
-          <h2 className="flex items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="flex items-center gap-2 type-eyebrow text-muted-foreground">
             <span className="flex size-6 items-center justify-center rounded-full border text-foreground tabular-nums">
               {i + 1}
             </span>
@@ -45,7 +45,7 @@ export function StageList({
                     )}
                   >
                     <span className="flex items-baseline justify-between gap-3">
-                      <span className="font-semibold tracking-tight">
+                      <span className="type-heading-sm">
                         {node.topic.title}
                       </span>
                       <TopicStateLine
@@ -55,11 +55,11 @@ export function StageList({
                       />
                     </span>
                     {state ? <span className="sr-only">{state}.</span> : null}
-                    <span className="font-mono text-[11px] text-muted-foreground">
+                    <span className="type-meta-sm text-muted-foreground">
                       {node.topic.subject.title}
                     </span>
                     {node.prerequisites.length > 0 ? (
-                      <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+                      <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 type-caption text-muted-foreground">
                         Requires
                         <span className="sr-only">
                           : {listTitles(node.prerequisites)}
@@ -76,7 +76,7 @@ export function StageList({
                         ))}
                       </span>
                     ) : (
-                      <span className="text-xs text-muted-foreground">
+                      <span className="type-caption text-muted-foreground">
                         Start here
                       </span>
                     )}

@@ -16,11 +16,9 @@ export default async function RoadmapsPage() {
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-8 px-6 py-12 sm:py-16">
       <header className="grid gap-3">
-        <p className="font-mono text-xs text-muted-foreground">~/roadmaps</p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Roadmaps
-        </h1>
-        <p className="max-w-2xl text-muted-foreground">
+        <p className="type-meta text-muted-foreground">~/roadmaps</p>
+        <h1 className="type-display-lg">Roadmaps</h1>
+        <p className="max-w-2xl type-body-lg text-muted-foreground">
           Not sure where to start? Follow a roadmap: each topic builds on the
           ones before it.
         </p>
@@ -37,7 +35,7 @@ export default async function RoadmapsPage() {
                 title={roadmap.title}
                 description={roadmap.description}
                 meta={
-                  <p className="font-mono text-xs tracking-tight text-muted-foreground">
+                  <p className="type-meta text-muted-foreground">
                     {roadmap.topicCount} topics · {roadmap.edgeCount}{" "}
                     prerequisites
                   </p>
@@ -47,7 +45,7 @@ export default async function RoadmapsPage() {
           ))}
         </ul>
       ) : (
-        <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed p-8 text-center type-body-sm text-muted-foreground">
           No roadmaps have been published yet.
         </p>
       )}

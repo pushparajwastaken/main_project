@@ -37,6 +37,7 @@ Before changing code, inspect the relevant app/package and its existing conventi
 - **UI runtime:** React 19.2
 - **Language:** TypeScript 5.9, strict mode
 - **Styling:** Tailwind CSS v4 + shadcn/ui (style `base-nova`, Base UI primitives, `next-themes` dark mode). Theme tokens live in `packages/ui/src/styles/globals.css`; CSS Modules are fine for one-off app styles
+- **Typography:** Syne (display accent), Space Grotesk (UI/headings), Inter (body), JetBrains Mono (technical metadata, brand signature), all SIL OFL, loaded once in `apps/web/app/fonts.ts` via `next/font/google` (self-hosted at build). Type styles are the `type-*` utilities in `packages/ui/src/styles/typography.css`; rules, scale and licensing in `docs/typography.md`
 - **Shared UI package:** `@repo/ui` (import as `@repo/ui/components/<name>`, `@repo/ui/lib/utils`)
 - **Database ORM:** Prisma 7.8
 - **Database provider:** PostgreSQL
@@ -160,7 +161,8 @@ Roadmap
 - Prefer Server Components by default. Add `"use client"` only for components that require browser APIs, local interactive state, effects, or event handlers.
 - Keep client components focused; do not move an entire page to the client just to support one interactive element.
 - Use semantic HTML, accessible labels, keyboard-operable controls, and appropriate loading/empty/error states.
-- Style with Tailwind utilities and the shadcn theme tokens (`bg-background`, `text-muted-foreground`, ...); do not hard-code colours. Add shadcn components from `apps/web` with `bun x shadcn@latest add <component>` (monorepo mode writes them to `packages/ui/src/components`), and keep new deps for those components in `packages/ui/package.json`.
+- Style with Tailwind utilities and the shadcn theme tokens (`bg-background`, `text-muted-foreground`, ...); do not hard-code colours.
+- Set type with the `type-*` utilities (`type-display-lg`, `type-heading-md`, `type-body-sm`, `type-meta`, `type-eyebrow`, ...), not raw `font-*`/`text-<size>`/`tracking-*` classes or new font-family declarations. Display (Syne, uppercase) is an accent for a few words only, never for paragraphs or learning content. Only commit fonts whose licence allows redistribution (LEMON MILK, for example, does not). Add shadcn components from `apps/web` with `bun x shadcn@latest add <component>` (monorepo mode writes them to `packages/ui/src/components`), and keep new deps for those components in `packages/ui/package.json`.
 - For animation, interaction and UI craft, follow the Emil Kowalski skills in `.claude/skills/` (`emil-design-eng`, `animate`, `review-animations`, `pick-ui-library`, ...). Prefer libraries from `pick-ui-library` (Base UI, Sonner, motion, cmdk, ...) over hand-rolled widgets.
 - Use `next/image` for optimized local/remote images where appropriate and configure remote sources explicitly if needed.
 - Keep shared components generic and reusable inside `packages/ui`; keep product-specific components inside the relevant app.
@@ -215,7 +217,7 @@ The uploaded repository snapshot currently shows:
 - `apps/docs` was removed; `apps/web` is the only app and renders a placeholder home page.
 - `@repo/db` exports a singleton `prisma` client (Prisma 7 + `@prisma/adapter-pg`) and the generated types. Import it only from server code (`apps/web/server`).
 - Better Auth is wired (`apps/web/server/auth.ts`, route `app/api/auth/[...all]/route.ts`). Email/password sign-in and sign-up live at `/sign-in` and `/sign-up` (server actions in `server/auth-actions.ts`); `/dashboard` is the protected landing page. Protect a page with `await requireSession("/path")` from `server/session.ts` (use `getSession()` to read optionally); post-auth redirects go through `getPostAuthRedirect` in `lib/auth-routes.ts`. No email verification, password reset or admin area yet.
-- The shared UI package contains shadcn `accordion`, `badge`, `button`, `card`, `input`, `label` and `sonner` (Toaster is mounted in the root layout). The theme adds `success`/`warning` colours and Emil's `--ease-out`/`--ease-in-out` curves (so `ease-out` utilities use the strong curve).
+- The shared UI package contains shadcn `accordion`, `badge`, `button`, `card`, `checkbox`, `input`, `label` and `sonner` (Toaster is mounted in the root layout). The theme adds `success`/`warning` colours and Emil's `--ease-out`/`--ease-in-out` curves (so `ease-out` utilities use the strong curve).
 - The Prisma schema and SQL migrations define a learning-content and progress data model.
 - On the maintainer's Windows machine, an Application Control policy blocks Bun's `.exe` shims in `node_modules/.bin`, so `bun run <script>` can fail with `bun: unknown error`. Invoke tools with `bun x <tool>` (e.g. `bun x tsc --noEmit`, `bun x next build`) as a workaround there. CI (Linux) is unaffected.
 - Public learning content: `/sheets` (cards) and `/sheets/[slug]` (subjects as a Base UI accordion with topics, problems and resources), read via `server/sheets.ts` (`listSheets`, `getSheetBySlug`; per-request cached, ordered by `position`, never touches user data). Both routes are `force-dynamic` so builds need no database.

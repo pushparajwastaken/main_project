@@ -4,11 +4,18 @@ import { DEFAULT_SIGNED_IN_PATH, SIGN_UP_PATH } from "@/lib/auth-routes";
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Main Project</h1>
-      <p className="text-muted-foreground">
-        Learning sheets, roadmaps and progress tracking.
-      </p>
+    <main className="mx-auto flex min-h-svh max-w-5xl flex-col justify-center gap-8 px-6 py-16">
+      <div className="grid gap-5">
+        <p className="type-eyebrow text-muted-foreground">
+          Placement prep, structured
+        </p>
+        <h1 className="type-display-xl">PlacedIn</h1>
+        <p className="max-w-xl type-body-lg text-muted-foreground">
+          Learning sheets, roadmaps and progress tracking for campus placements:
+          work through DSA and core CS in order, and see exactly where you
+          stand.
+        </p>
+      </div>
       <div className="flex flex-wrap gap-2">
         <Link href="/sheets" className={buttonVariants({ size: "lg" })}>
           Browse sheets
@@ -32,6 +39,9 @@ export default function HomePage() {
           Dashboard
         </Link>
       </div>
+      <p className="type-meta text-muted-foreground">
+        ~/sheets · ~/roadmaps · ~/saved
+      </p>
     </main>
   );
 }

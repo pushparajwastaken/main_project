@@ -50,19 +50,14 @@ export function SubjectList({
                     className="size-4 text-success"
                   />
                 ) : (
-                  <span
-                    aria-hidden
-                    className="font-mono text-xs text-muted-foreground tabular-nums"
-                  >
+                  <span aria-hidden className="type-meta text-muted-foreground">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                 )}
               </span>
               <span className="grid min-w-0 flex-1 gap-0.5">
-                <span className="text-base font-semibold tracking-tight">
-                  {subject.title}
-                </span>
-                <span className="text-sm font-normal text-muted-foreground">
+                <span className="type-heading-md">{subject.title}</span>
+                <span className="type-body-sm text-muted-foreground">
                   {subject.description}
                 </span>
               </span>

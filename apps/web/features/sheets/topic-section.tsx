@@ -45,7 +45,7 @@ export function TopicSection({
     >
       <div className="grid gap-1">
         <div className="flex items-center justify-between gap-3">
-          <h3 id={headingId} className="text-sm font-semibold">
+          <h3 id={headingId} className="type-heading-sm">
             {topic.title}
           </h3>
           <span className="flex shrink-0 items-center gap-1">
@@ -62,12 +62,14 @@ export function TopicSection({
           </span>
         </div>
         {topic.description ? (
-          <p className="text-sm text-muted-foreground">{topic.description}</p>
+          <p className="type-body-sm text-muted-foreground">
+            {topic.description}
+          </p>
         ) : null}
       </div>
 
       {viewer && isReading ? (
-        <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-md text-sm select-none">
+        <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-md type-body-sm select-none">
           <ProgressCheckbox
             kind="topic"
             id={topic.id}
@@ -99,23 +101,26 @@ export function TopicSection({
                     label={`${problem.title} done`}
                   />
                 ) : (
-                  <span
-                    aria-hidden
-                    className="font-mono text-xs text-muted-foreground tabular-nums"
-                  >
+                  <span aria-hidden className="type-meta text-muted-foreground">
                     {index(i + 1)}
                   </span>
                 )}
                 {problem.link ? (
                   <ExternalLink
                     href={problem.link}
-                    className={cn("text-sm", done && "text-muted-foreground")}
+                    className={cn(
+                      "type-body-sm",
+                      done && "text-muted-foreground",
+                    )}
                   >
                     {problem.title}
                   </ExternalLink>
                 ) : (
                   <span
-                    className={cn("text-sm", done && "text-muted-foreground")}
+                    className={cn(
+                      "type-body-sm",
+                      done && "text-muted-foreground",
+                    )}
                   >
                     {problem.title}
                   </span>
@@ -142,7 +147,7 @@ export function TopicSection({
 
       {topic.resources.length > 0 ? (
         <div className="grid gap-2 rounded-lg bg-muted/50 p-3">
-          <p className="flex items-center gap-1.5 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+          <p className="flex items-center gap-1.5 type-eyebrow text-muted-foreground">
             <BookOpenIcon aria-hidden className="size-3.5" />
             Resources
           </p>
@@ -151,11 +156,11 @@ export function TopicSection({
               <li key={resource.id} className="grid gap-0.5">
                 <ExternalLink
                   href={resource.link}
-                  className="text-sm font-medium"
+                  className="type-body-sm font-medium"
                 >
                   {resource.title}
                 </ExternalLink>
-                <p className="text-xs text-muted-foreground">
+                <p className="type-caption text-muted-foreground">
                   {resource.description}
                 </p>
               </li>
@@ -165,7 +170,7 @@ export function TopicSection({
       ) : null}
 
       {isEmpty ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="type-body-sm text-muted-foreground">
           Problems and resources for this topic are coming soon.
         </p>
       ) : null}
