@@ -4,6 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@repo/ui/components/accordion";
+import { cn } from "@repo/ui/lib/utils";
 import { CheckCircle2Icon } from "lucide-react";
 import { countSheet } from "../../lib/sheet-stats";
 import type { SavedIds } from "../../server/bookmarks";
@@ -13,6 +14,13 @@ import { ProgressMeter } from "../progress/progress-meter";
 import { ProgressStatus } from "../progress/progress-status";
 import { SheetStats } from "./sheet-stats";
 import { TopicSection } from "./topic-section";
+
+/** Present while search/filters are active (see lib/sheet-filters.ts). */
+export type SubjectFilterInfo = {
+  bySubject: ReadonlyMap<string, { matched: number; total: number }>;
+  subjectNumbers: ReadonlyMap<string, number>;
+  problemNumbers: ReadonlyMap<string, number>;
+};
 
 /**
  * Subjects as collapsible sections (Base UI accordion: keyboard operable,
@@ -25,11 +33,13 @@ export function SubjectList({
   defaultOpen,
   viewer,
   saved,
+  filter = null,
 }: {
   subjects: SheetSubject[];
   defaultOpen: string[];
   viewer: SheetViewerProgress | null;
   saved: SavedIds | null;
+  filter?: SubjectFilterInfo | null;
 }) {
   return (
     <Accordion
@@ -40,6 +50,8 @@ export function SubjectList({
       {subjects.map((subject, i) => {
         const { topics, problems } = countSheet([subject]);
         const progress = viewer?.progress.subjects.get(subject.id);
+        const number = filter?.subjectNumbers.get(subject.id) ?? i + 1;
+        const matches = filter?.bySubject.get(subject.id);
         return (
           <AccordionItem key={subject.id} value={subject.slug}>
             <AccordionTrigger className="items-center gap-3 rounded-none px-4 py-4 transition-colors hover:bg-muted/50 hover:no-underline sm:gap-4 sm:px-5">
@@ -51,7 +63,7 @@ export function SubjectList({
                   />
                 ) : (
                   <span aria-hidden className="type-meta text-muted-foreground">
-                    {String(i + 1).padStart(2, "0")}
+                    {String(number).padStart(2, "0")}
                   </span>
                 )}
               </span>
@@ -61,7 +73,16 @@ export function SubjectList({
                   {subject.description}
                 </span>
               </span>
-              {progress && progress.total > 0 ? (
+              {matches ? (
+                <span className="shrink-0 type-meta">
+                  <span className="text-foreground">{matches.matched}</span>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    of {matches.total}
+                  </span>
+                  <span className="sr-only"> problems match</span>
+                </span>
+              ) : progress && progress.total > 0 ? (
                 <span className="hidden w-28 shrink-0 gap-1.5 sm:grid">
                   <ProgressStatus
                     progress={progress}
@@ -82,7 +103,9 @@ export function SubjectList({
             </AccordionTrigger>
             <AccordionContent className="pb-0 [&_a]:no-underline">
               <div className="grid gap-6 border-t px-4 py-5 sm:pr-5 sm:pl-[3.75rem]">
-                <div className="grid gap-2 sm:hidden">
+                <div
+                  className={cn("grid gap-2 sm:hidden", matches && "hidden")}
+                >
                   <SheetStats stats={{ topics, problems }} />
                   {progress && progress.total > 0 ? (
                     <ProgressMeter
@@ -98,6 +121,7 @@ export function SubjectList({
                     topic={topic}
                     viewer={viewer}
                     saved={saved}
+                    problemNumbers={filter?.problemNumbers}
                   />
                 ))}
               </div>

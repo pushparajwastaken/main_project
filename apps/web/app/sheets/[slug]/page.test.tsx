@@ -129,3 +129,176 @@ describe("/sheets/[slug]", () => {
     expect(await open({ open: "not-a-subject" })).toEqual(["arrays"]);
   });
 });
+
+// ─── Search and filters ──────────────────────────────────────────────────────
+
+const { SheetFilterBar } =
+  await import("../../../features/sheets/sheet-filters");
+const { FilterEmptyState } =
+  await import("../../../features/sheets/filter-empty-state");
+
+const problem = (id: string, title: string, difficulty: string) => ({
+  id,
+  slug: id,
+  title,
+  link: null,
+  difficulty,
+});
+const filterSheet = {
+  ...sheet,
+  subjects: [
+    {
+      id: "arrays",
+      slug: "arrays",
+      title: "Arrays",
+      description: "",
+      topics: [
+        {
+          id: "t-arrays",
+          slug: "array-basics",
+          title: "Array Basics",
+          description: null,
+          hasProblems: true,
+          problems: [
+            problem("p1", "Two Sum", "EASY"),
+            problem("p2", "Product of Array Except Self", "MEDIUM"),
+          ],
+          resources: [
+            { id: "r1", title: "R", link: "https://x", description: "" },
+          ],
+        },
+      ],
+    },
+    {
+      // Collapsed by default: only the first subject starts open.
+      id: "graphs",
+      slug: "graphs",
+      title: "Graphs",
+      description: "",
+      topics: [
+        {
+          id: "t-graphs",
+          slug: "topological-sort",
+          title: "Topological Sort",
+          description: null,
+          hasProblems: true,
+          problems: [
+            problem("p3", "Course Schedule", "MEDIUM"),
+            problem("p4", "Alien Dictionary", "HARD"),
+          ],
+          resources: [],
+        },
+      ],
+    },
+  ],
+};
+
+async function render(search: Record<string, string>) {
+  return SheetPage(params("dsa-placement-sheet", search));
+}
+
+function problemIds(list: Element | undefined) {
+  const subjects = list?.props.subjects as typeof filterSheet.subjects;
+  return subjects.flatMap((s) =>
+    s.topics.flatMap((t) => t.problems.map((p) => p.id)),
+  );
+}
+
+describe("/sheets/[slug] search and filters", () => {
+  beforeEach(() => {
+    prismaFake.sheet.findUnique.mockImplementation(async () => filterSheet);
+  });
+
+  test("search finds problems in subjects that are collapsed by default", async () => {
+    const tree = await render({ q: "course" });
+    const list = findElement(tree, SubjectList);
+    expect(problemIds(list)).toEqual(["p3"]);
+    expect(list?.props.defaultOpen).toEqual(["graphs"]);
+    expect(findElement(tree, SheetFilterBar)?.props).toMatchObject({
+      matchCount: 1,
+      totalCount: 4,
+      filters: { q: "course" },
+    });
+  });
+
+  test("several filters at once, with the matching subjects expanded", async () => {
+    const list = findElement(
+      await render({ difficulty: "medium", q: "e" }),
+      SubjectList,
+    );
+    expect(problemIds(list)).toEqual(["p2", "p3"]);
+    expect(list?.props.defaultOpen).toEqual(["arrays", "graphs"]);
+  });
+
+  test("no filters: unchanged layout and the roadmap ?open= deep link still works", async () => {
+    const list = findElement(await render({ open: "graphs" }), SubjectList);
+    expect(list?.props.defaultOpen).toEqual(["graphs"]);
+    expect(list?.props.filter).toBeNull();
+    expect(problemIds(list)).toEqual(["p1", "p2", "p3", "p4"]);
+  });
+
+  test("signed-out: completion/bookmark filters are ignored and hidden, no personal data read", async () => {
+    const tree = await render({ status: "completed", saved: "saved" });
+    expect(findElement(tree, SheetFilterBar)?.props).toMatchObject({
+      signedIn: false,
+      filters: { status: "all", saved: "all" },
+    });
+    expect(problemIds(findElement(tree, SubjectList))).toHaveLength(4);
+    expect(prismaFake.userProblemProgress.findMany).not.toHaveBeenCalled();
+    expect(prismaFake.bookmark.findMany).not.toHaveBeenCalled();
+  });
+
+  test("signed-in: completion and bookmark filters use the viewer's own data", async () => {
+    authApi.getSession.mockImplementation(async () => signedInSession);
+    prismaFake.userProblemProgress.findMany.mockImplementation(async () => [
+      { problemId: "p3" },
+    ]);
+    prismaFake.bookmark.findMany.mockImplementation(async () => [
+      { problemId: "p4", topicId: null },
+    ]);
+
+    const done = findElement(
+      await render({ status: "completed" }),
+      SubjectList,
+    );
+    expect(problemIds(done)).toEqual(["p3"]);
+    const todo = findElement(
+      await render({ status: "not-completed", difficulty: "medium" }),
+      SubjectList,
+    );
+    expect(problemIds(todo)).toEqual(["p2"]);
+    const savedOnly = findElement(
+      await render({ saved: "saved" }),
+      SubjectList,
+    );
+    expect(problemIds(savedOnly)).toEqual(["p4"]);
+    const unsaved = findElement(
+      await render({ saved: "not-saved" }),
+      SubjectList,
+    );
+    expect(problemIds(unsaved)).toEqual(["p1", "p2", "p3"]);
+    expect(findElement(await render({}), SheetFilterBar)?.props.signedIn).toBe(
+      true,
+    );
+  });
+
+  test("empty state when the search text matches nothing", async () => {
+    const tree = await render({ q: "zzz", open: "graphs" });
+    expect(findElement(tree, SubjectList)).toBeUndefined();
+    expect(findElement(tree, FilterEmptyState)?.props).toEqual({
+      reason: "search",
+      query: "zzz",
+      clearAllHref: "/sheets/dsa-placement-sheet?open=graphs",
+      clearSearchHref: "/sheets/dsa-placement-sheet?open=graphs",
+    });
+  });
+
+  test("empty state when the search matches but filters exclude it", async () => {
+    const tree = await render({ q: "two sum", difficulty: "hard" });
+    expect(findElement(tree, FilterEmptyState)?.props).toMatchObject({
+      reason: "filters",
+      clearAllHref: "/sheets/dsa-placement-sheet",
+      clearSearchHref: "/sheets/dsa-placement-sheet?difficulty=hard",
+    });
+  });
+});

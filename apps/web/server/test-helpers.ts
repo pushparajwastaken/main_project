@@ -126,6 +126,10 @@ export function installServerMocks() {
     notFound: (): never => {
       throw new NotFoundSignal();
     },
+    // Client hooks used by imported client components (never rendered here).
+    useRouter: () => ({ push: () => {}, replace: () => {} }),
+    usePathname: () => "/",
+    useSearchParams: () => new URLSearchParams(),
   }));
   mock.module("./auth", () => ({ auth: { api: authApi } }));
   mock.module("@repo/db", () => ({

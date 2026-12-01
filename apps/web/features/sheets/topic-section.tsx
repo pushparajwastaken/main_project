@@ -23,11 +23,14 @@ export function TopicSection({
   topic,
   viewer,
   saved,
+  problemNumbers,
 }: {
   topic: SheetTopic;
   viewer: SheetViewerProgress | null;
   /** The signed-in user's bookmarks in this sheet; null for visitors. */
   saved: SavedIds | null;
+  /** Original positions while filtering, so numbers don't shift. */
+  problemNumbers?: ReadonlyMap<string, number>;
 }) {
   const isEmpty = topic.problems.length === 0 && topic.resources.length === 0;
   const anchorId = topicAnchorId(topic.slug);
@@ -102,7 +105,7 @@ export function TopicSection({
                   />
                 ) : (
                   <span aria-hidden className="type-meta text-muted-foreground">
-                    {index(i + 1)}
+                    {index(problemNumbers?.get(problem.id) ?? i + 1)}
                   </span>
                 )}
                 {problem.link ? (
