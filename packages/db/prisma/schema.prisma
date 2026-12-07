@@ -7,6 +7,7 @@
 //   - User*Progress: completedAt IS NOT NULL exactly when isCompleted is true
 //   - Bookmark: exactly one of problemId / topicId is set
 //     (see 20261130173728_bookmarks)
+//   - ProblemNote: content is not blank (see the problem_notes migration)
 
 generator client {
   provider = "prisma-client"
@@ -39,6 +40,7 @@ model User {
   topicProgresses   UserTopicProgress[]
   problemProgresses UserProblemProgress[]
   bookmarks         Bookmark[]
+  problemNotes      ProblemNote[]
 }
 
 model Session {
@@ -164,6 +166,7 @@ model Problem {
 
   userProgresses UserProblemProgress[]
   bookmarks      Bookmark[]
+  notes          ProblemNote[]
 
   @@unique([topicId, slug])
   @@index([topicId, position])
@@ -311,4 +314,26 @@ model Bookmark {
   @@index([userId, createdAt])
   @@index([problemId])
   @@index([topicId])
+}
+
+// ─── Problem notes ────────────────────────────────────────────────────────────
+// A user's private plain-text note on a problem: at most one per (user,
+// problem). Independent of bookmarks and progress: a note never changes either,
+// and survives removing the bookmark. `content` is stored trimmed and is never
+// blank (CHECK in migration SQL; saving an empty note deletes it instead).
+// VarChar(2000) caps it at 2,000 characters, the same limit the app enforces.
+
+model ProblemNote {
+  id        String   @id @default(uuid())
+  userId    String
+  problemId String
+  content   String   @db.VarChar(2000)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId])
+  @@index([userId, updatedAt])
+  @@index([problemId])
 }

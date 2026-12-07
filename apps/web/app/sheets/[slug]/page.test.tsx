@@ -71,6 +71,7 @@ describe("/sheets/[slug]", () => {
     expect(prismaFake.userProblemProgress.findMany).not.toHaveBeenCalled();
     expect(prismaFake.userTopicProgress.findMany).not.toHaveBeenCalled();
     expect(prismaFake.bookmark.findMany).not.toHaveBeenCalled();
+    expect(prismaFake.problemNote.findMany).not.toHaveBeenCalled();
     const list = findElement(
       await SheetPage(params("dsa-placement-sheet")),
       SubjectList,
@@ -95,6 +96,7 @@ describe("/sheets/[slug]", () => {
     for (const fn of [
       prismaFake.userProblemProgress.findMany,
       prismaFake.userTopicProgress.findMany,
+      prismaFake.problemNote.findMany,
     ]) {
       const args = fn.mock.calls.at(-1)?.[0] as { where: { userId: string } };
       expect(args.where.userId).toBe("user-1");
@@ -300,5 +302,50 @@ describe("/sheets/[slug] search and filters", () => {
       clearAllHref: "/sheets/dsa-placement-sheet",
       clearSearchHref: "/sheets/dsa-placement-sheet?difficulty=hard",
     });
+  });
+});
+
+// ─── Notes ───────────────────────────────────────────────────────────────────
+
+const { NoteDrawer } = await import("../../../features/notes/note-drawer");
+
+describe("/sheets/[slug] notes", () => {
+  beforeEach(() => {
+    prismaFake.sheet.findUnique.mockImplementation(async () => filterSheet);
+  });
+
+  test("signed-out: no note triggers, no drawer, no notes read", async () => {
+    const tree = await render({});
+    expect(findElement(tree, SubjectList)?.props.notes).toBeNull();
+    expect(findElement(tree, NoteDrawer)).toBeUndefined();
+    expect(prismaFake.problemNote.findMany).not.toHaveBeenCalled();
+  });
+
+  test("signed-in: which problems have notes (this sheet, this user) and the drawer", async () => {
+    authApi.getSession.mockImplementation(async () => signedInSession);
+    prismaFake.problemNote.findMany.mockImplementation(async () => [
+      { problemId: "p3" },
+    ]);
+    const tree = await render({});
+    const notes = findElement(tree, SubjectList)?.props.notes as Set<string>;
+    expect([...notes]).toEqual(["p3"]);
+    expect(prismaFake.problemNote.findMany).toHaveBeenCalledWith({
+      where: {
+        userId: "user-1",
+        problem: { topic: { subject: { sheetId: "s1" } } },
+      },
+      select: { problemId: true },
+    });
+    expect(findElement(tree, NoteDrawer)).toBeTruthy();
+  });
+
+  test("notes don't change completion or bookmark filtering", async () => {
+    authApi.getSession.mockImplementation(async () => signedInSession);
+    prismaFake.problemNote.findMany.mockImplementation(async () => [
+      { problemId: "p1" },
+      { problemId: "p2" },
+    ]);
+    const tree = await render({ saved: "saved" });
+    expect(findElement(tree, FilterEmptyState)?.props.reason).toBe("filters");
   });
 });

@@ -2,7 +2,7 @@
 
 A learning-roadmap and study-progress app. Learning **sheets** contain **subjects**, subjects contain **topics**, and topics have **problems** and **resources**. **Roadmaps** connect topics as a graph. Each user's progress is tracked per sheet, subject, topic and problem.
 
-> Status: the data model, migrations, seed content and the Better Auth server setup (`/api/auth/*`, email + password) are in place. There are no sign-in/sign-up pages yet, and browsing, progress tracking and roadmap UIs are not built.
+> Status: email + password sign-in and sign-up (Better Auth), public sheet and roadmap pages, sheet search and filters, progress tracking with a dashboard, bookmarks and private problem notes (both on `/saved`) are built. There is no email verification, password reset or admin area yet.
 
 ## Stack
 
@@ -14,7 +14,7 @@ Bun · Turborepo · Next.js 16 (App Router) · React 19 · TypeScript (strict) �
 apps/
   web/                 Next.js app (port 3000)
     app/               Routes and layouts only — keep thin
-    features/          Per-domain UI (sheets, roadmaps, progress, auth)
+    features/          Per-domain UI (sheets, roadmaps, progress, bookmarks, notes, auth)
     server/            Server-only data access and actions (uses @repo/db)
     lib/               Framework-agnostic helpers
 packages/
@@ -64,7 +64,9 @@ Use `--filter=<workspace>` to target one workspace, e.g. `bun run dev --filter=w
 
 - **Ordering:** every content list is ordered by `position` (ascending). Seed data sets it from array order.
 - **Identity:** sheets and roadmaps have globally unique slugs; subjects, topics and problems have slugs unique within their parent; resources are unique by link within a topic.
-- **Deletes:** deleting a user removes their accounts, sessions and progress. Deleting content cascades down the tree (and removes its progress), except that a topic used in a roadmap cannot be deleted until it is removed from the roadmap.
+- **Deletes:** deleting a user removes their accounts, sessions, progress, bookmarks and notes. Deleting content cascades down the tree (and removes its progress), except that a topic used in a roadmap cannot be deleted until it is removed from the roadmap.
 - **Roadmaps:** an edge must connect two nodes of the same roadmap (composite foreign keys), may not be duplicated, and may not be a self-loop (`CHECK` constraint).
 - **Progress:** one row per user and entity. `completedAt` is set exactly when `isCompleted` is true (`CHECK` constraint). Topic and problem progress are set by the user; subject and sheet progress are derived and must be recomputed in the same transaction.
+- **Bookmarks:** one row per user and saved problem or topic (exactly one target, `CHECK` constraint). Independent of progress.
+- **Notes:** at most one private, plain-text note per user and problem, up to 2,000 characters (`VARCHAR(2000)`, never blank: `CHECK` constraint). Independent of bookmarks and progress; deleted with the user or the problem.
 - **Auth:** tables follow Better Auth's core schema (`User`, `Session`, `Account`, `Verification`). `User.role` (`"user"` by default) is server-owned and reserved for a future admin area.

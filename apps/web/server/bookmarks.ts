@@ -1,6 +1,10 @@
 import "server-only";
 import { Prisma, prisma } from "@repo/db";
-import { sheetTopicHref } from "../lib/sheet-navigation";
+import {
+  topicContext,
+  topicContextSelect,
+  type TopicContext,
+} from "./topic-context";
 
 // A user's saved problems and topics. Every function takes the user id from
 // the caller, which must be the server-validated session user (see
@@ -118,15 +122,7 @@ export async function countBookmarks(
   return { problems, topics };
 }
 
-type Context = {
-  topic: { id: string; slug: string; title: string };
-  subject: { slug: string; title: string };
-  sheet: { slug: string; title: string };
-  /** Back to the item on its sheet page (subject expanded, topic in view). */
-  href: string;
-};
-
-export type SavedProblem = Context & {
+export type SavedProblem = TopicContext & {
   id: string;
   savedAt: Date;
   problem: {
@@ -136,42 +132,7 @@ export type SavedProblem = Context & {
     difficulty: "EASY" | "MEDIUM" | "HARD" | null;
   };
 };
-export type SavedTopic = Context & { id: string; savedAt: Date };
-
-const contextSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  subject: {
-    select: {
-      slug: true,
-      title: true,
-      sheet: { select: { slug: true, title: true } },
-    },
-  },
-} as const;
-
-function contextOf(topic: {
-  id: string;
-  slug: string;
-  title: string;
-  subject: {
-    slug: string;
-    title: string;
-    sheet: { slug: string; title: string };
-  };
-}): Context {
-  return {
-    topic: { id: topic.id, slug: topic.slug, title: topic.title },
-    subject: { slug: topic.subject.slug, title: topic.subject.title },
-    sheet: topic.subject.sheet,
-    href: sheetTopicHref(
-      topic.subject.sheet.slug,
-      topic.subject.slug,
-      topic.slug,
-    ),
-  };
-}
+export type SavedTopic = TopicContext & { id: string; savedAt: Date };
 
 /** Everything the user has saved, newest first. */
 export async function listBookmarks(
@@ -189,10 +150,10 @@ export async function listBookmarks(
           title: true,
           link: true,
           difficulty: true,
-          topic: { select: contextSelect },
+          topic: { select: topicContextSelect },
         },
       },
-      topic: { select: contextSelect },
+      topic: { select: topicContextSelect },
     },
   });
 
@@ -205,13 +166,13 @@ export async function listBookmarks(
         id: row.id,
         savedAt: row.createdAt,
         problem,
-        ...contextOf(topic),
+        ...topicContext(topic),
       });
     } else if (row.topic) {
       topics.push({
         id: row.id,
         savedAt: row.createdAt,
-        ...contextOf(row.topic),
+        ...topicContext(row.topic),
       });
     }
   }

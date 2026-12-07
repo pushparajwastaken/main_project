@@ -34,6 +34,7 @@ const model = () => ({
   findFirst: mock<Query>(async () => null),
   upsert: mock<Query>(async () => ({})),
   create: mock<Query>(async () => ({})),
+  update: mock<Query>(async () => ({})),
   deleteMany: mock<Query>(async () => ({ count: 0 })),
   count: mock<Query>(async () => 0),
 });
@@ -48,6 +49,7 @@ const models = {
   userSubjectProgress: model(),
   userSheetProgress: model(),
   bookmark: model(),
+  problemNote: model(),
 };
 
 /**
@@ -88,6 +90,8 @@ export function resetPrismaFake() {
     m.findFirst.mockImplementation(async () => null);
     m.create.mockReset();
     m.create.mockImplementation(async () => ({}));
+    m.update.mockReset();
+    m.update.mockImplementation(async () => ({}));
     m.deleteMany.mockReset();
     m.deleteMany.mockImplementation(async () => ({ count: 0 }));
     m.count.mockReset();

@@ -4,6 +4,7 @@ import { topicAnchorId } from "../../lib/sheet-navigation";
 import type { SavedIds } from "../../server/bookmarks";
 import type { SheetViewerProgress } from "../../server/progress";
 import { BookmarkToggle } from "../bookmarks/bookmark-toggle";
+import { NoteTrigger } from "../notes/note-drawer";
 import type { SheetTopic } from "../../server/sheets";
 import { ProgressCheckbox } from "../progress/progress-checkbox";
 import { ProgressStatus } from "../progress/progress-status";
@@ -21,14 +22,20 @@ function index(n: number) {
  */
 export function TopicSection({
   topic,
+  subjectTitle,
   viewer,
   saved,
+  notes = null,
   problemNumbers,
 }: {
   topic: SheetTopic;
+  /** For the note drawer's context line. */
+  subjectTitle: string;
   viewer: SheetViewerProgress | null;
   /** The signed-in user's bookmarks in this sheet; null for visitors. */
   saved: SavedIds | null;
+  /** Problems the signed-in user has a note on; null for visitors. */
+  notes?: ReadonlySet<string> | null;
   /** Original positions while filtering, so numbers don't shift. */
   problemNumbers?: ReadonlyMap<string, number>;
 }) {
@@ -37,6 +44,8 @@ export function TopicSection({
   const headingId = `${anchorId}-heading`;
   const progress = viewer?.progress.topics.get(topic.id);
   const isReading = !topic.hasProblems;
+  // Signed-in users get per-row actions (note, bookmark) in one trailing cell.
+  const hasActions = Boolean(saved || notes);
 
   return (
     <section
@@ -91,7 +100,7 @@ export function TopicSection({
                 key={problem.id}
                 className={cn(
                   "grid items-center gap-x-3 border-t py-2.5 first:border-t-0",
-                  saved
+                  hasActions
                     ? "grid-cols-[2rem_minmax(0,1fr)_auto_auto] sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_auto]"
                     : "grid-cols-[2rem_minmax(0,1fr)_auto] sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]",
                 )}
@@ -133,14 +142,25 @@ export function TopicSection({
                 ) : (
                   <span />
                 )}
-                {saved ? (
-                  <BookmarkToggle
-                    kind="problem"
-                    id={problem.id}
-                    title={problem.title}
-                    saved={saved.problemIds.has(problem.id)}
-                    className="-my-1"
-                  />
+                {hasActions ? (
+                  <span className="-my-1 flex items-center">
+                    {notes ? (
+                      <NoteTrigger
+                        problemId={problem.id}
+                        problemTitle={problem.title}
+                        context={`${subjectTitle} · ${topic.title}`}
+                        hasNote={notes.has(problem.id)}
+                      />
+                    ) : null}
+                    {saved ? (
+                      <BookmarkToggle
+                        kind="problem"
+                        id={problem.id}
+                        title={problem.title}
+                        saved={saved.problemIds.has(problem.id)}
+                      />
+                    ) : null}
+                  </span>
                 ) : null}
               </li>
             );

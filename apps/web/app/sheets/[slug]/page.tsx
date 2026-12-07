@@ -2,6 +2,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { NoteDrawer } from "@/features/notes/note-drawer";
 import { SheetProgressSummary } from "@/features/progress/sheet-progress-summary";
 import { FilterEmptyState } from "@/features/sheets/filter-empty-state";
 import {
@@ -22,6 +23,7 @@ import {
 import { resolveOpenSubjects } from "@/lib/sheet-navigation";
 import { countSheet } from "@/lib/sheet-stats";
 import { getSavedIdsForSheet } from "@/server/bookmarks";
+import { getNotedProblemIdsForSheet } from "@/server/notes";
 import { getSheetProgressForUser } from "@/server/progress";
 import { getSession } from "@/server/session";
 import { getSheetBySlug } from "@/server/sheets";
@@ -48,14 +50,16 @@ export default async function SheetPage({
     getSession(),
   ]);
   if (!sheet) notFound();
-  // Personal data (progress, bookmarks) only for signed-in users; the two are
-  // loaded independently.
-  const [viewer, saved] = session
+  // Personal data (progress, bookmarks, which problems have notes) only for
+  // signed-in users; each is loaded independently. Note text is fetched only
+  // when a note is opened.
+  const [viewer, saved, notes] = session
     ? await Promise.all([
         getSheetProgressForUser(session.user.id, sheet),
         getSavedIdsForSheet(session.user.id, sheet.id),
+        getNotedProblemIdsForSheet(session.user.id, sheet.id),
       ])
-    : [null, null];
+    : [null, null, null];
 
   // Search and filters come from the URL. Completion/bookmark filters only
   // apply to signed-in users, using the progress and bookmarks loaded above.
@@ -127,11 +131,13 @@ export default async function SheetPage({
                   defaultOpen={defaultOpen}
                   viewer={viewer}
                   saved={saved}
+                  notes={notes}
                   filter={result.active ? result : null}
                 />
               )}
             </FilterResults>
           </div>
+          {notes ? <NoteDrawer /> : null}
         </SheetFilterProvider>
       ) : (
         <p className="rounded-xl border border-dashed p-8 text-center type-body-sm text-muted-foreground">

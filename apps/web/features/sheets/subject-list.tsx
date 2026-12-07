@@ -33,12 +33,15 @@ export function SubjectList({
   defaultOpen,
   viewer,
   saved,
+  notes = null,
   filter = null,
 }: {
   subjects: SheetSubject[];
   defaultOpen: string[];
   viewer: SheetViewerProgress | null;
   saved: SavedIds | null;
+  /** Problems the signed-in user has a note on; null for visitors. */
+  notes?: ReadonlySet<string> | null;
   filter?: SubjectFilterInfo | null;
 }) {
   return (
@@ -119,8 +122,10 @@ export function SubjectList({
                   <TopicSection
                     key={topic.id}
                     topic={topic}
+                    subjectTitle={subject.title}
                     viewer={viewer}
                     saved={saved}
+                    notes={notes}
                     problemNumbers={filter?.problemNumbers}
                   />
                 ))}

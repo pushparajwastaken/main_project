@@ -13,7 +13,7 @@ Treat that domain as the intended data model, **not proof that the complete prod
 ├── apps/
 │   └── web/                 # Next.js application (port 3000)
 │       ├── app/             # Routes and layouts only — keep thin
-│       ├── features/        # Per-domain UI (sheets, roadmaps, progress, auth)
+│       ├── features/        # Per-domain UI (sheets, roadmaps, progress, bookmarks, notes, auth)
 │       ├── server/          # Server-only data access/actions using @repo/db; authz lives here
 │       └── lib/             # Framework-agnostic helpers
 ├── packages/
@@ -118,9 +118,11 @@ Roadmap
 - Each progress model has a composite uniqueness constraint for `(userId, entityId)`. Preserve this invariant when implementing progress mutations.
 - `Topic.hasProblems` is an explicit schema field; do not silently infer or remove it. The seed sets it to `problems.length > 0`.
 - Content lists are ordered by `position` (non-unique). Slugs: `Sheet`/`Roadmap` globally unique; `Subject`/`Topic`/`Problem` unique within their parent; `Resource` unique by `(topicId, link)`.
-- Deletes cascade from `User` to its auth, progress and bookmark rows, and down the content tree (deleting a problem/topic removes its bookmarks). `RoadmapNode → Topic` is `Restrict`.
+- Deletes cascade from `User` to its auth, progress, bookmark and note rows, and down the content tree (deleting a problem/topic removes its bookmarks; deleting a problem removes its notes). `RoadmapNode → Topic` is `Restrict`.
 - **Bookmarks** (`Bookmark`, migration `20261130173728_bookmarks`): one table for saved problems and topics. Exactly one of `problemId` / `topicId` is set (`Bookmark_exactly_one_target_check`); `@@unique([userId, problemId])` and `@@unique([userId, topicId])` allow one bookmark per user and target (NULLs are distinct in Postgres, so each index only constrains its own target type). Only `createdAt` (bookmarks are created or deleted, never updated). Subjects, sheets and resources are not bookmarkable.
 - Bookmarks are independent of progress: bookmark code never reads or writes `User*Progress`, and progress code never touches `Bookmark`.
+- **Problem notes** (`ProblemNote`, migration `20261201072731_problem_notes`): one private plain-text note per user and problem (`@@unique([userId, problemId])`), with `createdAt`/`updatedAt`. `content` is `VARCHAR(2000)`; Postgres counts characters (code points), so the app counts the same way (`noteLength` in `lib/notes.ts`, `Array.from(text).length`, not `.length`). `ProblemNote_content_not_blank_check` rejects blank content: saving empty text deletes the note instead. Cascades from `User` and `Problem`.
+- Notes are independent of bookmarks and progress: notes code never reads or writes `Bookmark` or `User*Progress` (and vice versa), so a note survives removing the bookmark, and writing a note never completes anything.
 - `RoadmapEdge` carries `roadmapId`; composite FKs guarantee both endpoints are in that roadmap. A `CHECK` blocks self-loops.
 - Progress `CHECK`: `completedAt IS NOT NULL` exactly when `isCompleted`.
 - **Progress rules** (single implementation: `apps/web/lib/progress.ts`, shared by every read and the write path):
@@ -195,6 +197,18 @@ For every task:
 
 If a command fails, inspect the actual error and fix the underlying issue. Do not claim a check passed if it was not run successfully.
 
+### Browser / E2E verification environment
+
+Browser checks run the dev server against a disposable Postgres in Docker (container `placedin-e2e-pg`, `postgres:16`, host port `55432`), never the real database. Before starting browser verification:
+
+1. Run `docker info`. If Docker Desktop is not running, tell the user at once instead of finding out mid-check.
+2. Check the container with `docker ps -a --filter name=placedin-e2e-pg`; start it with `docker start placedin-e2e-pg` if it is stopped, and wait until `docker exec placedin-e2e-pg pg_isready` succeeds.
+3. Point `DATABASE_URL` at that container only for the dev-server process (never edit `.env`), apply migrations and seed, then start the server.
+
+Order: `check-types` → `lint` → tests → `build` → browser check.
+
+Base UI drawer swipes ignore synthetic (`dispatchEvent`) touch and pointer events, and the built-in browser sends taps as mouse clicks, so test gestures with trusted input instead: a throwaway script driving headless Edge over the DevTools protocol (`Input.dispatchTouchEvent` with touch emulation on). A tap only becomes a click when there is a short pause (~80 ms) between `touchStart` and `touchEnd`. Mouse drags that start on `Drawer.Content` never swipe, by Base UI design (text selection).
+
 ## 8. Database change workflow
 
 When changing Prisma models or relations:
@@ -215,9 +229,9 @@ Do not use `db push` as a substitute for a reviewed migration workflow in a shar
 The uploaded repository snapshot currently shows:
 
 - `apps/docs` was removed; `apps/web` is the only app and renders a placeholder home page.
-- `@repo/db` exports a singleton `prisma` client (Prisma 7 + `@prisma/adapter-pg`) and the generated types. Import it only from server code (`apps/web/server`).
+- `@repo/db` exports a singleton `prisma` client (Prisma 7 + `@prisma/adapter-pg`) and the generated types. Import it only from server code (`apps/web/server`). Its pool times out (5 s to connect, 15 s per query; node-postgres's defaults never do), so a stalled database surfaces as an error instead of a request that hangs forever.
 - Better Auth is wired (`apps/web/server/auth.ts`, route `app/api/auth/[...all]/route.ts`). Email/password sign-in and sign-up live at `/sign-in` and `/sign-up` (server actions in `server/auth-actions.ts`); `/dashboard` is the protected landing page. Protect a page with `await requireSession("/path")` from `server/session.ts` (use `getSession()` to read optionally); post-auth redirects go through `getPostAuthRedirect` in `lib/auth-routes.ts`. No email verification, password reset or admin area yet.
-- The shared UI package contains shadcn `accordion`, `badge`, `button`, `card`, `checkbox`, `input`, `label` and `sonner` (Toaster is mounted in the root layout). The theme adds `success`/`warning` colours and Emil's `--ease-out`/`--ease-in-out` curves (so `ease-out` utilities use the strong curve).
+- The shared UI package contains shadcn `accordion`, `badge`, `button`, `card`, `checkbox`, `drawer` (Base UI Drawer; also exports `createDrawerHandle` for detached triggers and `DrawerVirtualKeyboardProvider`), `input`, `label`, `sonner` (Toaster is mounted in the root layout) and `textarea`, plus the `useMediaQuery` hook (`@repo/ui/hooks/use-media-query`). The theme adds `success`/`warning` colours and Emil's `--ease-out`/`--ease-in-out` curves (so `ease-out` utilities use the strong curve).
 - The Prisma schema and SQL migrations define a learning-content and progress data model.
 - On the maintainer's Windows machine, an Application Control policy blocks Bun's `.exe` shims in `node_modules/.bin`, so `bun run <script>` can fail with `bun: unknown error`. Invoke tools with `bun x <tool>` (e.g. `bun x tsc --noEmit`, `bun x next build`) as a workaround there. CI (Linux) is unaffected.
 - Public learning content: `/sheets` (cards) and `/sheets/[slug]` (subjects as a Base UI accordion with topics, problems and resources), read via `server/sheets.ts` (`listSheets`, `getSheetBySlug`; per-request cached, ordered by `position`, never touches user data). Both routes are `force-dynamic` so builds need no database.
@@ -226,8 +240,9 @@ The uploaded repository snapshot currently shows:
 - Roadmap topics deep-link to `/sheets/<sheet>?open=<subject-slug>#<topic-slug>`; the sheet page expands that subject server-side (`lib/sheet-navigation.ts`) and topic sections use the topic slug as their DOM id, so topic slugs must stay unique within a sheet (covered by a test against the seed).
 - Bookmarks: signed-in users save problems (row toggle) and topics (header toggle) on sheet pages; `/saved` (public route, redirects signed-out visitors to sign-in) lists Problems and Topics with sheet · subject · topic context, a link back (`?open=…#topic`) and remove; the dashboard shows the saved count. Logic lives in `server/bookmarks.ts` (`setBookmark` is idempotent: duplicate saves — including concurrent ones that hit the unique index — succeed with one row, removing a missing bookmark is a no-op, unknown targets are rejected); the only mutation is `setBookmarkAction` in `server/bookmark-actions.ts` (session-validated; `kind` ∈ problem|topic + UUID via Zod).
 - Sheet search and filters: `/sheets/[slug]` reads `q` (problem title), `difficulty` (easy|medium|hard), `status` (completed|not-completed) and `saved` (saved|not-saved) from the URL; logic is `lib/sheet-filters.ts` (parse, serialise without defaults, filter, empty-state reason). Filtering runs on the server over the already-loaded sheet, progress and bookmarks (no extra queries). `status`/`saved` are ignored and hidden for signed-out visitors. While filtering, only matching problems show, subjects with matches expand, others are hidden, resources and reading-only topics are hidden, and original numbering is kept. The client bar (`features/sheets/sheet-filters.tsx`) updates the URL via `router.push/replace` (`scroll: false`), preserving other params such as `open`.
-- No notes or admin features exist yet.
-- `*.integration.test.ts` (progress, bookmarks) run only with `RUN_DB_TESTS=1` against a migrated, seeded Postgres: `RUN_DB_TESTS=1 bun test integration.test` in `apps/web` (CI runs this in the migrations job). Run them apart from the unit tests, which replace `@repo/db` with a fake.
+- Problem notes: signed-in users get a note button on every problem row of a sheet page (a dot marks problems that have a note). It opens one shared Base UI Drawer per page (`features/notes/note-drawer.tsx`; detached triggers via `noteDrawer` handle + payload): right side from `sm`, bottom sheet below. The drawer loads the note on open, keeps unsaved drafts per problem while the page is open, counts characters live and saves with the button or Ctrl/⌘+Enter. Opened by touch, it focuses the close button, not the text box (no keyboard pop-up); it swipes down to close on phones (not when the swipe starts in the text box), and on desktop closes with ✕, Escape or the backdrop (mouse drags don't swipe). Delete asks for confirmation inline; Escape there cancels the confirmation, not the drawer. `/saved` has a Notes section (every note, bookmarked or not, newest-updated first, with context, preview, link back, edit and delete). Logic lives in `server/notes.ts` (`saveNote` normalises line endings/control characters and trims, deletes on empty, rejects > 2,000 characters and unknown problems, skips the write when the text is unchanged, retries a concurrent first save as an update); the only entry points are `getNoteAction`, `saveNoteAction` and `deleteNoteAction` in `server/note-actions.ts` (session-validated, UUID via Zod; the user id never comes from the client). They return typed results and never throw, even when the session lookup itself fails (it runs inside their `try`); the client callers also catch thrown calls (offline). Signed-out visitors get no note UI and no note queries.
+- No admin features exist yet.
+- `*.integration.test.ts` (progress, bookmarks, notes) run only with `RUN_DB_TESTS=1` against a migrated, seeded Postgres: `RUN_DB_TESTS=1 bun test integration.test` in `apps/web` (CI runs this in the migrations job). Run them apart from the unit tests, which replace `@repo/db` with a fake.
 - Tests use `bun test` (`bun run test` via Turborepo; `bun test` inside `apps/web` or `packages/db`). Server code is tested with module mocks from `apps/web/server/test-helpers.ts`.
 
 These are observations about this snapshot. Re-check the repository before relying on them because the code may evolve. Do not create duplicate infrastructure if later commits have already introduced it.
@@ -239,7 +254,7 @@ These are observations about this snapshot. Re-check the repository before relyi
 - Preserve existing behavior unless the task explicitly asks to change it.
 - Do not silently delete features, migrations, data, or configuration.
 - Do not add dependencies when existing platform or workspace capabilities are sufficient.
-- Do not run destructive commands, reset databases, rewrite Git history, or push commits unless explicitly requested.
+- Do not run destructive commands, reset databases, rewrite Git history, or commit, merge or push unless explicitly requested. When resolving conflicts, stage the resolved files and stop.
 - Do not modify `.env` files or reveal their contents. If configuration is missing, state the required variable names without exposing values.
 - When requirements are ambiguous, ask one focused question or state a conservative assumption before proceeding.
 - Prefer implementation plus verification over merely describing a solution, when the task asks for code changes.
