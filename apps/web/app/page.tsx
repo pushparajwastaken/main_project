@@ -1,6 +1,9 @@
 import { buttonVariants } from "@repo/ui/components/button";
+import { cn } from "@repo/ui/lib/utils";
+import { ArrowUpRightIcon } from "lucide-react";
 import Link from "next/link";
 import { DEFAULT_SIGNED_IN_PATH, SIGN_UP_PATH } from "@/lib/auth-routes";
+import { REPO_URL } from "@/lib/site";
 
 export default function HomePage() {
   return (
@@ -39,6 +42,32 @@ export default function HomePage() {
           Dashboard
         </Link>
       </div>
+      <section
+        aria-labelledby="contribute-heading"
+        className="grid max-w-xl gap-3 rounded-lg border p-4"
+      >
+        <h2 id="contribute-heading" className="type-heading-sm">
+          Help build PlacedIn
+        </h2>
+        <p className="type-body-sm text-muted-foreground">
+          Know a great video, spot a broken link, or want a new sheet or
+          roadmap? PlacedIn is open source: suggest it or send a pull request on
+          GitHub.
+        </p>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "w-fit gap-1.5",
+          )}
+        >
+          Contribute on GitHub
+          <ArrowUpRightIcon aria-hidden className="size-4" />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      </section>
       <p className="type-meta text-muted-foreground">
         ~/sheets · ~/roadmaps · ~/saved
       </p>

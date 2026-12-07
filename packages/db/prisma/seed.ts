@@ -6,8 +6,11 @@
  *   bun prisma/seed.ts --dry-run          # validate the data only, no database
  *
  * Idempotent: rows are upserted by their slug (or link, for resources), so it
- * is safe to re-run after editing the data. It never deletes rows, so user
- * progress is never lost; remove retired content deliberately instead.
+ * is safe to re-run after editing the data. The only rows it deletes are
+ * resources no longer listed under a seeded topic (nothing references a
+ * resource). Sheets, subjects, topics, problems and roadmap rows are never
+ * deleted, so user progress is never lost; remove retired content
+ * deliberately instead.
  */
 import { prisma, type Prisma } from "../src/index";
 import { roadmaps } from "./seed/roadmaps";
@@ -66,7 +69,18 @@ async function seedSheet(tx: Tx, data: SheetSeed, position: number) {
         });
       }
 
-      for (const [resourcePos, r] of (t.resources ?? []).entries()) {
+      // Resources are the one thing the seed removes: a seeded topic keeps
+      // exactly the resources listed for it. Nothing references a resource
+      // (bookmarks, notes and progress point at problems and topics), so no
+      // user data is lost.
+      const resources = t.resources ?? [];
+      await tx.resource.deleteMany({
+        where: {
+          topicId: topic.id,
+          link: { notIn: resources.map((r) => r.link) },
+        },
+      });
+      for (const [resourcePos, r] of resources.entries()) {
         const resourceFields = {
           title: r.title,
           description: r.description,

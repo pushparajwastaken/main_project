@@ -6,6 +6,17 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["apps/web/node_modules/next/dist/bin/next", "dev", "apps/web", "--port", "3000"],
       "port": 3000
+    },
+    {
+      "name": "web-e2e",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["apps/web/node_modules/next/dist/bin/next", "dev", "apps/web", "--port", "3000"],
+      "env": {
+        "DATABASE_URL": "postgresql://e2e:e2e@localhost:55432/e2e",
+        "BETTER_AUTH_SECRET": "e2e-only-secret-not-for-real-use-0123456789",
+        "BETTER_AUTH_URL": "http://localhost:3000"
+      },
+      "port": 3000
     }
   ]
 }

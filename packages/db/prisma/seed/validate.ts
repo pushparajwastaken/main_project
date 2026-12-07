@@ -3,10 +3,59 @@ import type { RoadmapSeed, SheetSeed, TopicPath } from "./types";
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
+ * Hosts a resource may link to. Resources are videos first (YouTube), plus a
+ * few free structured courses and practice sites. Articles are not accepted.
+ */
+export const RESOURCE_HOSTS = [
+  "www.youtube.com",
+  "roadmap.sh",
+  "www.theodinproject.com",
+  "www.freecodecamp.org",
+  "overthewire.org",
+  "picoctf.org",
+] as const;
+
+const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+const YOUTUBE_LIST_ID = /^[A-Za-z0-9_-]{10,64}$/;
+
+/**
+ * Why a resource link is not acceptable, or null if it is: https, an allowed
+ * host, and for YouTube a plain watch (`?v=`) or playlist (`?list=`) URL.
+ */
+export function resourceLinkProblem(link: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return "is not a URL";
+  }
+  if (url.protocol !== "https:") return "must use https";
+  if (!(RESOURCE_HOSTS as readonly string[]).includes(url.hostname))
+    return `host "${url.hostname}" is not an allowed resource host`;
+  if (url.hostname !== "www.youtube.com") return null;
+
+  const params = [...url.searchParams.keys()];
+  if (url.pathname === "/watch") {
+    const ok =
+      YOUTUBE_VIDEO_ID.test(url.searchParams.get("v") ?? "") &&
+      params.every((p) => p === "v");
+    return ok ? null : "must be https://www.youtube.com/watch?v=<id>";
+  }
+  if (url.pathname === "/playlist") {
+    const ok =
+      YOUTUBE_LIST_ID.test(url.searchParams.get("list") ?? "") &&
+      params.every((p) => p === "list");
+    return ok ? null : "must be https://www.youtube.com/playlist?list=<id>";
+  }
+  return "must be a YouTube video or playlist link";
+}
+
+/**
  * Checks seed data before touching the database, mirroring the DB constraints
  * (slug uniqueness per parent, unique resource links per topic, roadmap nodes
  * unique per roadmap, edges within one roadmap, no self-loops) plus rules the
- * DB cannot check (slug format, http(s) links, acyclic roadmaps).
+ * DB cannot check (slug format, http(s) links, allowed resource hosts,
+ * acyclic roadmaps).
  * Returns a list of problems; empty means valid.
  */
 export function validateSeed(
@@ -57,7 +106,9 @@ export function validateSeed(
         const links = new Set<string>();
         for (const resource of topic.resources ?? []) {
           checkUnique(links, resource.link, `${topicPath} resource links`);
-          checkUrl(resource.link, `${topicPath} resource`);
+          const problem = resourceLinkProblem(resource.link);
+          if (problem)
+            errors.push(`${topicPath} resource "${resource.link}" ${problem}`);
         }
       }
     }

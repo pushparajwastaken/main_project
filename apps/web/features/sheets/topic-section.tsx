@@ -1,5 +1,7 @@
+import { badgeVariants } from "@repo/ui/components/badge";
 import { cn } from "@repo/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
+import { RESOURCE_KIND_LABEL, resourceKind } from "../../lib/resource-kind";
 import { topicAnchorId } from "../../lib/sheet-navigation";
 import type { SavedIds } from "../../server/bookmarks";
 import type { SheetViewerProgress } from "../../server/progress";
@@ -177,12 +179,22 @@ export function TopicSection({
           <ul className="grid gap-2">
             {topic.resources.map((resource) => (
               <li key={resource.id} className="grid gap-0.5">
-                <ExternalLink
-                  href={resource.link}
-                  className="type-body-sm font-medium"
-                >
-                  {resource.title}
-                </ExternalLink>
+                <span className="flex items-baseline gap-2">
+                  <span
+                    className={cn(
+                      badgeVariants({ variant: "outline" }),
+                      "shrink-0 bg-background",
+                    )}
+                  >
+                    {RESOURCE_KIND_LABEL[resourceKind(resource.link)]}
+                  </span>
+                  <ExternalLink
+                    href={resource.link}
+                    className="type-body-sm font-medium"
+                  >
+                    {resource.title}
+                  </ExternalLink>
+                </span>
                 <p className="type-caption text-muted-foreground">
                   {resource.description}
                 </p>

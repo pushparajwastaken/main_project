@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { roadmaps } from "./roadmaps";
 import { sheets } from "./sheets";
 import type { RoadmapSeed, SheetSeed } from "./types";
-import { validateSeed } from "./validate";
+import { resourceLinkProblem, validateSeed } from "./validate";
 
 function sheet(overrides: Partial<SheetSeed> = {}): SheetSeed {
   return {
@@ -129,10 +129,56 @@ describe("validateSeed", () => {
           },
         ],
       });
-      expect(errorsFor([s]).some((e) => e.includes("invalid URL"))).toBe(true);
+      expect(
+        errorsFor([s]).some((e) => e.startsWith(`s/sub/a resource "${link}"`)),
+      ).toBe(true);
     },
   );
 
+  test("problem links still accept any http(s) URL", () => {
+    const s = sheet();
+    s.subjects[0]!.topics[0]!.problems = [
+      { slug: "p", title: "P", link: "ftp://x.io" },
+    ];
+    expect(errorsFor([s])).toContain('s/sub/a/p: invalid URL "ftp://x.io"');
+  });
+});
+
+describe("resourceLinkProblem", () => {
+  test.each([
+    "https://www.youtube.com/watch?v=5WZl3MMT0Eg",
+    "https://www.youtube.com/playlist?list=PLDV1Zeh2NRsDGO4--qE8yH72HFL1Km93P",
+    "https://roadmap.sh/frontend",
+    "https://www.theodinproject.com/paths/full-stack-javascript",
+    "https://www.freecodecamp.org/learn/relational-database/",
+    "https://overthewire.org/wargames/bandit/",
+    "https://picoctf.org/",
+  ])("accepts %s", (link) => {
+    expect(resourceLinkProblem(link)).toBeNull();
+  });
+
+  test.each([
+    [
+      "https://en.wikipedia.org/wiki/Hash_table",
+      "not an allowed resource host",
+    ],
+    [
+      "https://cp-algorithms.com/graph/dijkstra.html",
+      "not an allowed resource host",
+    ],
+    ["http://www.youtube.com/watch?v=5WZl3MMT0Eg", "must use https"],
+    ["https://youtu.be/5WZl3MMT0Eg", "not an allowed resource host"],
+    ["https://www.youtube.com/watch?v=5WZl3MMT0Eg&t=42", "watch?v=<id>"],
+    ["https://www.youtube.com/watch?v=short", "watch?v=<id>"],
+    ["https://www.youtube.com/playlist?list=PLx&si=abc", "playlist?list=<id>"],
+    ["https://www.youtube.com/@NeetCode", "video or playlist"],
+    ["not a url", "is not a URL"],
+  ])("rejects %s", (link, reason) => {
+    expect(resourceLinkProblem(link)).toContain(reason);
+  });
+});
+
+describe("validateSeed roadmaps", () => {
   test("rejects roadmap nodes for unknown topics and duplicate nodes", () => {
     const errors = errorsFor(
       [sheet()],

@@ -2,7 +2,9 @@
 
 A learning-roadmap and study-progress app. Learning **sheets** contain **subjects**, subjects contain **topics**, and topics have **problems** and **resources**. **Roadmaps** connect topics as a graph. Each user's progress is tracked per sheet, subject, topic and problem.
 
-> Status: email + password sign-in and sign-up (Better Auth), public sheet and roadmap pages, sheet search and filters, progress tracking with a dashboard, bookmarks and private problem notes (both on `/saved`) are built. There is no email verification, password reset or admin area yet.
+> Status: email + password sign-in and sign-up (Better Auth), public sheet and roadmap pages, sheet search and filters, progress tracking with a dashboard, bookmarks and private problem notes (both on `/saved`) are built. Content: DSA, Core CS, Java, Python, C++, Web Development and Cybersecurity sheets with video resources, and DSA, Frontend, Backend and Cybersecurity roadmaps. There is no email verification, password reset or admin area yet.
+
+Want to add a video, a sheet or a roadmap? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Stack
 
@@ -32,7 +34,7 @@ packages/
 bun install
 cp .env.example .env     # repo root; set DATABASE_URL and BETTER_AUTH_SECRET
 bun run db:migrate       # apply migrations to your local DB
-bun run db:seed          # load starter sheets, topics, problems and roadmaps
+bun run db:seed          # load the 7 starter sheets and 4 roadmaps
 bun run dev              # http://localhost:3000
 ```
 
@@ -56,7 +58,7 @@ One `.env` at the repository root is shared by the Prisma CLI (`packages/db/pris
 | `bun run db:generate` | Generate the Prisma client                       |
 | `bun run db:migrate`  | Create/apply migrations in development           |
 | `bun run db:deploy`   | Apply committed migrations (deploy environments) |
-| `bun run db:seed`     | Upsert starter content (idempotent, never deletes) |
+| `bun run db:seed`     | Upsert starter content (idempotent; only removes resources no longer listed) |
 
 Use `--filter=<workspace>` to target one workspace, e.g. `bun run dev --filter=web`.
 

@@ -1,22 +1,13 @@
-import type { ProblemSeed, ResourceSeed, SheetSeed } from "./types";
+import { cppSheet } from "./content/cpp";
+import { cybersecuritySheet } from "./content/cybersecurity";
+import { javaSheet } from "./content/java";
+import { pythonSheet } from "./content/python";
+import { webDevelopmentSheet } from "./content/web-development";
+import { lc, playlist, video } from "./helpers";
+import type { SheetSeed } from "./types";
 
-type Level = "EASY" | "MEDIUM" | "HARD";
-
-/** LeetCode problem; the slug matches the LeetCode URL slug. */
-function lc(slug: string, title: string, difficulty: Level): ProblemSeed {
-  return {
-    slug,
-    title,
-    difficulty,
-    link: `https://leetcode.com/problems/${slug}/`,
-  };
-}
-
-function res(title: string, link: string, description: string): ResourceSeed {
-  return { title, link, description };
-}
-
-const OSTEP = "https://pages.cs.wisc.edu/~remzi/OSTEP";
+// Resources are videos (YouTube) plus a few free courses; see RESOURCE_HOSTS
+// in validate.ts. Check new links with `bun prisma/seed/check-links.ts --all`.
 
 const dsaSheet: SheetSeed = {
   slug: "dsa-placement-sheet",
@@ -48,15 +39,10 @@ const dsaSheet: SheetSeed = {
             lc("maximum-subarray", "Maximum Subarray", "MEDIUM"),
           ],
           resources: [
-            res(
-              "Array (data structure)",
-              "https://en.wikipedia.org/wiki/Array_(data_structure)",
-              "Memory layout and complexity of array operations.",
-            ),
-            res(
-              "Maximum subarray problem",
-              "https://en.wikipedia.org/wiki/Maximum_subarray_problem",
-              "Kadane's algorithm explained.",
+            video(
+              "NeetCode: Maximum Subarray (Kadane's algorithm)",
+              "5WZl3MMT0Eg",
+              "Keep a running sum and restart it when it turns negative.",
             ),
           ],
         },
@@ -77,10 +63,15 @@ const dsaSheet: SheetSeed = {
             ),
           ],
           resources: [
-            res(
-              "Hash table",
-              "https://en.wikipedia.org/wiki/Hash_table",
-              "Hash functions, collision resolution and load factor.",
+            video(
+              "Abdul Bari: Hashing Technique",
+              "mFY0J5W8Udk",
+              "Hash functions, collisions and how hash tables resolve them.",
+            ),
+            video(
+              "NeetCode: Two Sum with a hash map",
+              "KLlXCFG5TnA",
+              "Turning an O(n²) pair search into one pass with a hash map.",
             ),
           ],
         },
@@ -97,10 +88,10 @@ const dsaSheet: SheetSeed = {
             lc("subarray-sum-equals-k", "Subarray Sum Equals K", "MEDIUM"),
           ],
           resources: [
-            res(
-              "Prefix sum",
-              "https://en.wikipedia.org/wiki/Prefix_sum",
-              "Definition and applications of prefix sums.",
+            video(
+              "AlgoMasterIO: Prefix Sum in 4 minutes",
+              "yuws7YK0Yng",
+              "Precompute running totals to answer range-sum queries in O(1).",
             ),
           ],
         },
@@ -132,6 +123,13 @@ const dsaSheet: SheetSeed = {
             ),
             lc("trapping-rain-water", "Trapping Rain Water", "HARD"),
           ],
+          resources: [
+            video(
+              "AlgoMasterIO: Two Pointers in 7 minutes",
+              "QzZ7nmouLTI",
+              "Opposite-end and same-direction pointer patterns.",
+            ),
+          ],
         },
         {
           slug: "sliding-window",
@@ -151,6 +149,13 @@ const dsaSheet: SheetSeed = {
             ),
             lc("permutation-in-string", "Permutation in String", "MEDIUM"),
             lc("minimum-window-substring", "Minimum Window Substring", "HARD"),
+          ],
+          resources: [
+            video(
+              "AlgoMasterIO: Sliding Window in 7 minutes",
+              "y2d0VHdvfdc",
+              "Fixed and variable windows that grow and shrink in one pass.",
+            ),
           ],
         },
       ],
@@ -179,10 +184,15 @@ const dsaSheet: SheetSeed = {
             ),
           ],
           resources: [
-            res(
-              "Stack (abstract data type)",
-              "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)",
-              "Stack operations and typical uses.",
+            video(
+              "CS Dojo: Introduction to Stacks and Queues",
+              "A3ZUpyrnCbM",
+              "Push, pop and where LIFO and FIFO structures are used.",
+            ),
+            video(
+              "AlgoMasterIO: Monotonic Stack in 6 minutes",
+              "DtJVwbbicjQ",
+              "Keeping a stack sorted to find the next greater or smaller element.",
             ),
           ],
         },
@@ -220,15 +230,15 @@ const dsaSheet: SheetSeed = {
             ),
           ],
           resources: [
-            res(
-              "Binary search (cp-algorithms)",
-              "https://cp-algorithms.com/num_methods/binary_search.html",
-              "Invariants and binary search on the answer.",
+            video(
+              "Abdul Bari: Binary Search (iterative)",
+              "C2apEw9pgtw",
+              "How halving the range works and why it takes O(log n) steps.",
             ),
-            res(
-              "Binary search algorithm",
-              "https://en.wikipedia.org/wiki/Binary_search_algorithm",
-              "Algorithm, variants and complexity.",
+            video(
+              "NeetCode: Binary Search (LeetCode 704)",
+              "s4DPM8ct1pI",
+              "Writing the loop and its boundary conditions correctly.",
             ),
           ],
         },
@@ -256,10 +266,15 @@ const dsaSheet: SheetSeed = {
             lc("merge-k-sorted-lists", "Merge k Sorted Lists", "HARD"),
           ],
           resources: [
-            res(
-              "Linked list",
-              "https://en.wikipedia.org/wiki/Linked_list",
-              "Singly and doubly linked lists and their trade-offs.",
+            video(
+              "CS Dojo: Introduction to Linked Lists",
+              "WwfhLC16bis",
+              "Nodes, pointers and how lists compare with arrays.",
+            ),
+            video(
+              "NeetCode: Reverse Linked List",
+              "G0_I-ZF0S38",
+              "The core pointer-rewiring move, iteratively and recursively.",
             ),
           ],
         },
@@ -300,10 +315,15 @@ const dsaSheet: SheetSeed = {
             ),
           ],
           resources: [
-            res(
-              "Binary tree",
-              "https://en.wikipedia.org/wiki/Binary_tree",
-              "Terminology, properties and traversal orders.",
+            video(
+              "Kunal Kushwaha: Binary Trees tutorial",
+              "4s1Tcvm00pA",
+              "Tree terminology, building trees and every traversal, with code.",
+            ),
+            video(
+              "WilliamFiset: Tree traversals",
+              "k7GkEbECZK0",
+              "Pre-order, in-order, post-order and level-order, animated.",
             ),
           ],
         },
@@ -328,10 +348,10 @@ const dsaSheet: SheetSeed = {
             ),
           ],
           resources: [
-            res(
-              "Binary search tree",
-              "https://en.wikipedia.org/wiki/Binary_search_tree",
-              "The BST invariant and its operations.",
+            video(
+              "WilliamFiset: Binary Search Tree introduction",
+              "JfSdGQdAzq8",
+              "The BST ordering rule and why lookups are fast.",
             ),
           ],
         },
@@ -352,10 +372,15 @@ const dsaSheet: SheetSeed = {
             ),
           ],
           resources: [
-            res(
-              "Heap (data structure)",
-              "https://en.wikipedia.org/wiki/Heap_(data_structure)",
-              "Binary heaps and priority queue operations.",
+            video(
+              "Abdul Bari: Heap, Heap Sort, Heapify and Priority Queues",
+              "HqPJF2L5h9U",
+              "How a binary heap is stored in an array and kept in order.",
+            ),
+            video(
+              "WilliamFiset: Priority Queue introduction",
+              "wptevk0bshY",
+              "Priority queues and the heap operations behind them.",
             ),
           ],
         },
@@ -381,15 +406,15 @@ const dsaSheet: SheetSeed = {
             lc("surrounded-regions", "Surrounded Regions", "MEDIUM"),
           ],
           resources: [
-            res(
-              "Breadth-first search",
-              "https://cp-algorithms.com/graph/breadth-first-search.html",
-              "BFS and its applications.",
+            video(
+              "Abdul Bari: Graph Traversals, BFS & DFS",
+              "pcKY4hjDrxk",
+              "Breadth-first and depth-first search, traced by hand.",
             ),
-            res(
-              "Depth-first search",
-              "https://cp-algorithms.com/graph/depth-first-search.html",
-              "DFS, entry/exit times and edge classification.",
+            playlist(
+              "WilliamFiset: Graph Theory playlist",
+              "PLDV1Zeh2NRsDGO4--qE8yH72HFL1Km93P",
+              "A full series on graph algorithms, from representations onwards.",
             ),
           ],
         },
@@ -401,10 +426,15 @@ const dsaSheet: SheetSeed = {
             lc("course-schedule-ii", "Course Schedule II", "MEDIUM"),
           ],
           resources: [
-            res(
-              "Topological sorting",
-              "https://cp-algorithms.com/graph/topological-sort.html",
-              "Ordering a DAG with DFS.",
+            video(
+              "WilliamFiset: Topological Sort",
+              "eL-KzMXSXXI",
+              "Ordering a DAG with depth-first search.",
+            ),
+            video(
+              "WilliamFiset: Kahn's Algorithm",
+              "cIBFEhD77b4",
+              "Topological order with in-degrees and a queue.",
             ),
           ],
         },
@@ -420,10 +450,15 @@ const dsaSheet: SheetSeed = {
             ),
           ],
           resources: [
-            res(
-              "Dijkstra's algorithm",
-              "https://cp-algorithms.com/graph/dijkstra.html",
+            video(
+              "Abdul Bari: Dijkstra's Algorithm",
+              "XB4MIexjvY0",
               "Single-source shortest paths with non-negative weights.",
+            ),
+            video(
+              "WilliamFiset: Dijkstra's Shortest Path",
+              "pSqmAO-m7Lk",
+              "The priority-queue implementation and its complexity.",
             ),
           ],
         },
@@ -445,10 +480,15 @@ const dsaSheet: SheetSeed = {
             lc("n-queens", "N-Queens", "HARD"),
           ],
           resources: [
-            res(
-              "Backtracking",
-              "https://en.wikipedia.org/wiki/Backtracking",
-              "The general backtracking technique.",
+            video(
+              "NeetCode: Subsets (backtracking)",
+              "REOH22Xwdkk",
+              "The include/exclude decision tree behind backtracking.",
+            ),
+            video(
+              "NeetCode: Permutations (backtracking)",
+              "s7AvT7cGdSo",
+              "Building permutations by choosing, recursing and undoing.",
             ),
           ],
         },
@@ -474,10 +514,10 @@ const dsaSheet: SheetSeed = {
             lc("word-break", "Word Break", "MEDIUM"),
           ],
           resources: [
-            res(
-              "Introduction to dynamic programming",
-              "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html",
-              "Memoization versus tabulation.",
+            video(
+              "freeCodeCamp: Dynamic Programming course",
+              "oBt53YbR9Kk",
+              "Memoization and tabulation, worked through classic problems.",
             ),
           ],
         },
@@ -494,10 +534,10 @@ const dsaSheet: SheetSeed = {
             lc("edit-distance", "Edit Distance", "MEDIUM"),
           ],
           resources: [
-            res(
-              "Dynamic programming",
-              "https://en.wikipedia.org/wiki/Dynamic_programming",
-              "Optimal substructure and classic DP problems.",
+            video(
+              "Abdul Bari: Longest Common Subsequence",
+              "sSno9rV8Rhg",
+              "From recursion to a 2-D table, step by step.",
             ),
           ],
         },
@@ -521,15 +561,15 @@ const coreCsSheet: SheetSeed = {
           slug: "processes-and-threads",
           title: "Processes & Threads",
           resources: [
-            res(
-              "OSTEP: The Abstraction: The Process",
-              `${OSTEP}/cpu-intro.pdf`,
+            video(
+              "Neso Academy: Processes and Threads",
+              "OrM7nZcxXZU",
               "What a process is and how the OS manages it.",
             ),
-            res(
-              "OSTEP: Concurrency: An Introduction",
-              `${OSTEP}/threads-intro.pdf`,
-              "Threads and why concurrency is hard.",
+            video(
+              "Neso Academy: Introduction to Threads",
+              "LOfGJcVnvAk",
+              "Threads, what they share and why they are cheaper than processes.",
             ),
           ],
         },
@@ -537,10 +577,15 @@ const coreCsSheet: SheetSeed = {
           slug: "cpu-scheduling",
           title: "CPU Scheduling",
           resources: [
-            res(
-              "OSTEP: Scheduling: Introduction",
-              `${OSTEP}/cpu-sched.pdf`,
-              "FIFO, SJF, STCF and Round Robin.",
+            video(
+              "Neso Academy: Introduction to CPU Scheduling",
+              "EWkQl0n0w5M",
+              "Scheduling goals, preemption and the dispatcher.",
+            ),
+            video(
+              "Neso Academy: First Come First Served scheduling",
+              "7DoP1L9nAAs",
+              "Gantt charts and computing waiting and turnaround times.",
             ),
           ],
         },
@@ -548,15 +593,20 @@ const coreCsSheet: SheetSeed = {
           slug: "synchronization-and-deadlocks",
           title: "Synchronization & Deadlocks",
           resources: [
-            res(
-              "OSTEP: Locks",
-              `${OSTEP}/threads-locks.pdf`,
-              "Mutual exclusion and lock implementations.",
+            video(
+              "Neso Academy: Process Synchronization",
+              "ph2awKa8r5Y",
+              "Race conditions and the critical-section problem.",
             ),
-            res(
-              "Deadlock",
-              "https://en.wikipedia.org/wiki/Deadlock_(computer_science)",
-              "Coffman conditions, prevention and avoidance.",
+            video(
+              "Neso Academy: Semaphores",
+              "XDIOC2EY5JE",
+              "Counting and binary semaphores, wait and signal.",
+            ),
+            video(
+              "TechPrep: Deadlock, simply explained",
+              "y7DOHyBTWps",
+              "The four conditions for deadlock and how to break them.",
             ),
           ],
         },
@@ -564,10 +614,10 @@ const coreCsSheet: SheetSeed = {
           slug: "memory-management",
           title: "Memory Management & Paging",
           resources: [
-            res(
-              "OSTEP: Paging: Introduction",
-              `${OSTEP}/vm-paging.pdf`,
-              "Page tables and address translation.",
+            video(
+              "Simple Snippets: Paging in Operating Systems",
+              "pJ6qrCB8pDw",
+              "Pages, frames, page tables and address translation.",
             ),
           ],
         },
@@ -583,10 +633,15 @@ const coreCsSheet: SheetSeed = {
           slug: "sql-fundamentals",
           title: "Relational Model & SQL",
           resources: [
-            res(
-              "PostgreSQL tutorial: The SQL Language",
-              "https://www.postgresql.org/docs/current/tutorial-sql.html",
-              "Tables, queries and joins.",
+            video(
+              "CMU Database Group: Relational Model & Algebra",
+              "APqWIjtzNGE",
+              "The relational model from Carnegie Mellon's database course.",
+            ),
+            video(
+              "freeCodeCamp: SQL Tutorial, full database course",
+              "HXV3zeQKqGY",
+              "Tables, queries, joins and schema design, hands-on.",
             ),
           ],
         },
@@ -594,10 +649,10 @@ const coreCsSheet: SheetSeed = {
           slug: "normalization",
           title: "Normalization",
           resources: [
-            res(
-              "Database normalization",
-              "https://en.wikipedia.org/wiki/Database_normalization",
-              "1NF through BCNF with examples.",
+            video(
+              "Decomplexify: Learn Database Normalization",
+              "GFQaEYEc8_8",
+              "1NF through 5NF with one running example.",
             ),
           ],
         },
@@ -605,15 +660,15 @@ const coreCsSheet: SheetSeed = {
           slug: "transactions-and-acid",
           title: "Transactions & ACID",
           resources: [
-            res(
-              "ACID",
-              "https://en.wikipedia.org/wiki/ACID",
-              "Atomicity, consistency, isolation and durability.",
+            video(
+              "ByteByteGo: ACID Properties in Databases",
+              "GAe5oB742dw",
+              "Atomicity, consistency, isolation and durability in five minutes.",
             ),
-            res(
-              "PostgreSQL: Transaction Isolation",
-              "https://www.postgresql.org/docs/current/transaction-iso.html",
-              "Isolation levels and the anomalies they prevent.",
+            video(
+              "Hussein Nasser: Relational Database ACID Transactions",
+              "pomxJOFVcQs",
+              "Each ACID property and the isolation anomalies, by example.",
             ),
           ],
         },
@@ -621,10 +676,15 @@ const coreCsSheet: SheetSeed = {
           slug: "indexing",
           title: "Indexing",
           resources: [
-            res(
-              "PostgreSQL: Indexes",
-              "https://www.postgresql.org/docs/current/indexes.html",
-              "Index types and when they are used.",
+            video(
+              "Hussein Nasser: What is a database index?",
+              "Jemuod4wKWo",
+              "What an index is and the trade-off it makes.",
+            ),
+            video(
+              "Abdul Bari: B-Trees and B+ Trees",
+              "aZjYr87r1b8",
+              "The tree structure behind most database indexes.",
             ),
           ],
         },
@@ -640,15 +700,10 @@ const coreCsSheet: SheetSeed = {
           slug: "network-models",
           title: "OSI & TCP/IP Models",
           resources: [
-            res(
-              "OSI model",
-              "https://en.wikipedia.org/wiki/OSI_model",
-              "The seven-layer reference model.",
-            ),
-            res(
-              "Internet protocol suite",
-              "https://en.wikipedia.org/wiki/Internet_protocol_suite",
-              "The TCP/IP layers used in practice.",
+            video(
+              "Practical Networking: OSI Model, a practical perspective",
+              "LkolbURrtTs",
+              "The layers and what each one actually does to a packet.",
             ),
           ],
         },
@@ -656,15 +711,15 @@ const coreCsSheet: SheetSeed = {
           slug: "tcp-and-udp",
           title: "TCP & UDP",
           resources: [
-            res(
-              "Transmission Control Protocol",
-              "https://en.wikipedia.org/wiki/Transmission_Control_Protocol",
-              "Handshake, reliability and congestion control.",
+            video(
+              "PowerCert: TCP vs UDP",
+              "uwoD5YsGACg",
+              "Connection-oriented versus connectionless transport.",
             ),
-            res(
-              "User Datagram Protocol",
-              "https://en.wikipedia.org/wiki/User_Datagram_Protocol",
-              "Connectionless transport and its uses.",
+            video(
+              "Practical Networking: TCP in 12 simple ideas",
+              "JFch3ctY6nE",
+              "Handshake, sequence numbers, reliability and flow control.",
             ),
           ],
         },
@@ -672,15 +727,15 @@ const coreCsSheet: SheetSeed = {
           slug: "http-and-dns",
           title: "HTTP & DNS",
           resources: [
-            res(
-              "HTTP",
-              "https://en.wikipedia.org/wiki/HTTP",
-              "Requests, responses, methods and status codes.",
+            video(
+              "Hussein Nasser: HTTP crash course",
+              "0OrmKCB0UrQ",
+              "HTTP/1.0 through HTTP/3: requests, responses and connections.",
             ),
-            res(
-              "Domain Name System",
-              "https://en.wikipedia.org/wiki/Domain_Name_System",
-              "Name resolution and record types.",
+            video(
+              "PowerCert: How a DNS server works",
+              "mpQZVYPuDGU",
+              "How a name becomes an IP address, step by step.",
             ),
           ],
         },
@@ -695,10 +750,10 @@ const coreCsSheet: SheetSeed = {
           slug: "oop-principles",
           title: "Encapsulation, Inheritance & Polymorphism",
           resources: [
-            res(
-              "Object-oriented programming",
-              "https://en.wikipedia.org/wiki/Object-oriented_programming",
-              "Core concepts of OOP.",
+            video(
+              "Programming with Mosh: Object-Oriented Programming, simplified",
+              "pTB0EiLXUC8",
+              "The four pillars of OOP in under ten minutes.",
             ),
           ],
         },
@@ -706,10 +761,10 @@ const coreCsSheet: SheetSeed = {
           slug: "solid-principles",
           title: "SOLID Principles",
           resources: [
-            res(
-              "SOLID",
-              "https://en.wikipedia.org/wiki/SOLID",
-              "The five SOLID design principles.",
+            video(
+              "ArjanCodes: SOLID Principles made easy",
+              "pTB30aXS77U",
+              "The five SOLID principles applied to real code.",
             ),
           ],
         },
@@ -717,10 +772,15 @@ const coreCsSheet: SheetSeed = {
           slug: "design-patterns",
           title: "Design Patterns",
           resources: [
-            res(
-              "Software design pattern",
-              "https://en.wikipedia.org/wiki/Software_design_pattern",
-              "Creational, structural and behavioural patterns.",
+            video(
+              "Fireship: 10 Design Patterns explained in 10 minutes",
+              "tv-_1er1mWI",
+              "A fast tour of the most common creational, structural and behavioural patterns.",
+            ),
+            video(
+              "Christopher Okhravi: Strategy Pattern",
+              "v9ejT8FO-7I",
+              "A deep first episode of a full design-patterns series.",
             ),
           ],
         },
@@ -729,4 +789,13 @@ const coreCsSheet: SheetSeed = {
   ],
 };
 
-export const sheets: SheetSeed[] = [dsaSheet, coreCsSheet];
+// Array order is the order on /sheets.
+export const sheets: SheetSeed[] = [
+  dsaSheet,
+  coreCsSheet,
+  javaSheet,
+  pythonSheet,
+  cppSheet,
+  webDevelopmentSheet,
+  cybersecuritySheet,
+];
